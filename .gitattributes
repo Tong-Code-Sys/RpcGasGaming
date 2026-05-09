@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+Content/Asset/Character/NAKED_SINGULARITY/WHITE_ONI_SAMURAI/MESHES/MODULAR_PARTS/SKM_White_Oni_Samurai_Head_Fur.uasset filter=lfs diff=lfs merge=lfs -text
+Content/Asset/Character/NAKED_SINGULARITY/WHITE_ONI_SAMURAI/MESHES/RPG_PARTS/SKM_White_Oni_Samurai_Helmet_Full.uasset filter=lfs diff=lfs merge=lfs -text
+Content/Asset/Character/NAKED_SINGULARITY/WHITE_ONI_SAMURAI/MESHES/SKM_white_Oni_Samurai_UE5_Full_katana.uasset filter=lfs diff=lfs merge=lfs -text
+Content/Asset/Character/NAKED_SINGULARITY/WHITE_ONI_SAMURAI/MESHES/SKM_white_Oni_Samurai_UE5_Full.uasset filter=lfs diff=lfs merge=lfs -text
+Content/LongswordAnimsetPro/SourceFiles/SourceFiles.zip filter=lfs diff=lfs merge=lfs -text
+Content/Movies/Jinx[[:space:]]金克斯.mp4 filter=lfs diff=lfs merge=lfs -text
