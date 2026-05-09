@@ -17,7 +17,7 @@ Saved/
 *.xcworkspace
 
 # Content
-Content/**
+# Content/**
 
 # Configuration
 Config/*.ini
@@ -32,3 +32,5 @@ Plugins/*/Intermediate/
 *.tmp
 *.swp
 *.pdb
+# Rider
+.idea/
