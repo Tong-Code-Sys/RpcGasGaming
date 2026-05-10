@@ -8,6 +8,8 @@
 #include "GameFramework/Character.h"
 #include "CreatureBase.generated.h"
 
+class UGameplayEffect;
+class URpcGasAttributeSet;
 class AWeaponBase;
 struct FGameplayTag;
 class UGameplayAbility;
@@ -36,6 +38,9 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 protected:
+	//属性集
+	UPROPERTY()
+	TObjectPtr<URpcGasAttributeSet> AttributeSet = nullptr; 
 	//武器
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AWeaponBase>WeaponClass;
@@ -53,6 +58,12 @@ protected:
 	//初始技能，不需要特殊获得
 	UPROPERTY(EditDefaultsOnly,Category="Abilities")
 	TArray<TSubclassOf<UGameplayAbility>> StartUpCreatureAbilities;
+	//开始时给予初始属性
+	void InitializeAttribute() const;
+	//初始化属性
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UGameplayEffect>InitializeAttributeEffect;
+	
 	
 public:
 	UMotionWarpingComponent* GetMotionWarpingComponent() const {return MotionWarpingComponent;}

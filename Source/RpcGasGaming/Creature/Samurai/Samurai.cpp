@@ -189,13 +189,12 @@ void ASamurai::PossessedBy(AController* NewController)
 	if (!PlayerPC)
 	PlayerPC = Cast<APlayerPC>(NewController);
 	//服务器InitAbilityActorInfo
-	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())
-	{
-		return;
-	}
+	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())return;
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
 	//赋予初始技能
 	GiveStartUpAbilities();
+	//赋予初始属性值
+	InitializeAttribute();
 }
 
 void ASamurai::OnRep_PlayerState()

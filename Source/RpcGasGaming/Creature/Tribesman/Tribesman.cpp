@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
+#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
 
 
 // Sets default values
@@ -15,6 +16,7 @@ ATribesman::ATribesman()
 	TribesmanAsc=CreateDefaultSubobject<URpcGasAbilityComponent>(TEXT("TribesmanAsc"));
 	TribesmanAsc->SetIsReplicated(true);
 	TribesmanAsc->SetReplicationMode(EGameplayEffectReplicationMode::Minimal);
+	AttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>(TEXT("RpcGasAttributeSet"));
 }
 
 // Called when the game starts or when spawned
@@ -25,6 +27,7 @@ void ATribesman::BeginPlay()
 	GetAbilitySystemComponent()->InitAbilityActorInfo(this,this);
 	if (!HasAuthority())return;
 	GiveStartUpAbilities();
+	InitializeAttribute();
 }
 
 UAbilitySystemComponent* ATribesman::GetAbilitySystemComponent() const

@@ -16,19 +16,6 @@
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
 #include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
-#define ADD_ACTION_IMC(EventName) if (PlayerInputDT->GetRowMap().Contains(TEXT(EventName)))\
-			{\
-				FKeyInfoHeader* KeyInfoHeader=reinterpret_cast<FKeyInfoHeader*>(PlayerInputDT->GetRowMap()[TEXT(EventName)]);\
-				FKey Key = GetCustomKey(TEXT(EventName));\
-					{\
-					if (!Key.IsValid())\
-					{\
-						Key=KeyInfoHeader->DefaultKey;\
-					}\
-					IMC_Player->MapKey(KeyInfoHeader->InputAction,Key);\
-					}\
-			}
-
 // Sets default values
 ASorceress::ASorceress()
 {
@@ -103,8 +90,6 @@ void ASorceress::SetUpPlayerInputData()
 		AddAxisActionImc(TEXT("MoveBack"),EAxis::Y,true);
 		AddAxisActionImc(TEXT("MoveRight"),EAxis::X,false);
 		AddAxisActionImc(TEXT("MoveLeft"),EAxis::X,true);
-		ADD_ACTION_IMC("CommonAttack")
-		ADD_ACTION_IMC("RightClick")
 		UEnhancedInputLocalPlayerSubsystem* EnhancedInputLocalPlayerSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
 		EnhancedInputLocalPlayerSubsystem->AddMappingContext(IMC_Player,0);
 	}

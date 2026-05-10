@@ -7,6 +7,7 @@
 #include "AbilitySystemInterface.h"
 #include "MainPlayerState.generated.h"
 
+class URpcGasAttributeSet;
 class URpcGasAbilityComponent;
 /**
  * 
@@ -21,4 +22,6 @@ public:
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<URpcGasAbilityComponent>AbilitySystemComponent;
+	UPROPERTY()
+	TObjectPtr<URpcGasAttributeSet>RpcGasAttributeSet;
 };

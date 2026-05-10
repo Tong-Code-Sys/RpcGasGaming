@@ -3,6 +3,7 @@
 
 #include "CreatureBase.h"
 #include "AbilitySystemComponent.h"
+#include "Chaos/Deformable/MuscleActivationConstraints.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
 
@@ -105,6 +106,36 @@ void ACreatureBase::GiveStartUpAbilities()
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(Ability);
 		GetAbilitySystemComponent()->GiveAbility(AbilitySpec);
 	}
+}
+
+void ACreatureBase::InitializeAttribute() const
+{
+	// ==========================================
+	// 断言：初始属性 GE 必须在蓝图子类中配置
+	// 如果忘记设置，游戏会在这里报错并提示，方便调试
+	// ==========================================
+	checkf(IsValid(InitializeAttributeEffect),TEXT("InitializeAttributeEffectNotSet"))
+	// ==========================================
+	// 1. 创建效果上下文
+	// - 记录"这次属性修改是谁发起的"（Instigator 等）
+	// - 初始属性是角色自己给自己的，所以用默认上下文即可
+	// ==========================================
+	FGameplayEffectContextHandle ContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
+	// ==========================================
+	// 2. 把 GE 蓝图类实例化成 Spec
+	// - MakeOutgoingSpec：用 GE 类模板创建一个可应用的具体效果
+	// - 参数：GE类、等级(1.0)、上下文
+	// - SpecHandle 现在包含了 GE 里配置的所有 Modifier 数值
+	// ==========================================
+	FGameplayEffectSpecHandle SpecHandle = GetAbilitySystemComponent()->MakeOutgoingSpec(InitializeAttributeEffect,1.f,ContextHandle);
+	// ==========================================
+	// 3. 应用 Spec 到自己身上
+	// - ApplyGameplayEffectSpecToSelf：执行属性修改
+	// - *SpecHandle.Data.Get()：从 Handle 里取出实际 Spec 对象
+	// - 这一步后，CurrentHealth、MaxHealth 等属性就被赋予了初始值
+	// - 注意：必须具有服务器权限才能执行（服务器或单机）
+	// ==========================================
+	GetAbilitySystemComponent()->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 }
 
 void ACreatureBase::ComboAttack()
