@@ -25,6 +25,8 @@ void ATribesman::BeginPlay()
 	Super::BeginPlay();
 	if (!IsValid(GetAbilitySystemComponent()))return;
 	GetAbilitySystemComponent()->InitAbilityActorInfo(this,this);
+	//广播ASC已经初始化完成
+	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
 	if (!HasAuthority())return;
 	GiveStartUpAbilities();
 	InitializeAttribute();
@@ -33,6 +35,11 @@ void ATribesman::BeginPlay()
 UAbilitySystemComponent* ATribesman::GetAbilitySystemComponent() const
 {
 	return TribesmanAsc;
+}
+
+UAttributeSet* ATribesman::GetAttributeSet() const
+{
+	return AttributeSet;
 }
 
 // Called every frame

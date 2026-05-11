@@ -12,6 +12,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "RpcGasGaming/RpcGasGaming.h"
+#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
 #include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
@@ -79,6 +80,16 @@ UAbilitySystemComponent* ASamurai::GetAbilitySystemComponent() const
 	if (MainPlayerState)
 	{
 		return MainPlayerState->GetAbilitySystemComponent();
+	}
+	return nullptr;
+}
+
+UAttributeSet* ASamurai::GetAttributeSet() const
+{
+	AMainPlayerState* MainPlayerState=Cast<AMainPlayerState>(GetPlayerState());
+	if (MainPlayerState)
+	{
+		return MainPlayerState->GetAttributeSet();
 	}
 	return nullptr;
 }
@@ -191,6 +202,8 @@ void ASamurai::PossessedBy(AController* NewController)
 	//服务器InitAbilityActorInfo
 	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())return;
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
+	//广播AbilitySystemComponent已经初始化
+	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
 	//赋予初始技能
 	GiveStartUpAbilities();
 	//赋予初始属性值
@@ -206,6 +219,8 @@ void ASamurai::OnRep_PlayerState()
 		return;
 	}
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
+	//广播AbilitySystemComponent已经初始化
+	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
 }
 
 void ASamurai::LeftClick()

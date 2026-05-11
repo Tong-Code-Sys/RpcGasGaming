@@ -8,11 +8,14 @@
 #include "GameFramework/Character.h"
 #include "CreatureBase.generated.h"
 
+class UAttributeSet;
 class UGameplayEffect;
 class URpcGasAttributeSet;
 class AWeaponBase;
 struct FGameplayTag;
 class UGameplayAbility;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FASCInitialize,UAbilitySystemComponent*,ASC,UAttributeSet*,AS);
 
 UCLASS()
 class RPCGASGAMING_API ACreatureBase : public ACharacter,public IAbilitySystemInterface
@@ -23,6 +26,10 @@ public:
 	// Sets default values for this character's properties
 	ACreatureBase();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	virtual UAttributeSet* GetAttributeSet() const {return nullptr;}
+	
+	UPROPERTY(BlueprintAssignable)
+	FASCInitialize OnAscInitialize;
 
 protected:
 	// Called when the game starts or when spawned

@@ -3,7 +3,6 @@
 
 #include "CreatureBase.h"
 #include "AbilitySystemComponent.h"
-#include "Chaos/Deformable/MuscleActivationConstraints.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
 
@@ -19,6 +18,7 @@ UAbilitySystemComponent* ACreatureBase::GetAbilitySystemComponent() const
 {
 	return nullptr;
 }
+
 
 // Called when the game starts or when spawned
 void ACreatureBase::BeginPlay()

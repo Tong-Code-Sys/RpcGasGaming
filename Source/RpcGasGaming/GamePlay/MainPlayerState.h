@@ -7,6 +7,7 @@
 #include "AbilitySystemInterface.h"
 #include "MainPlayerState.generated.h"
 
+class UAttributeSet;
 class URpcGasAttributeSet;
 class URpcGasAbilityComponent;
 /**
@@ -19,6 +20,7 @@ class RPCGASGAMING_API AMainPlayerState : public APlayerState,public IAbilitySys
 public:
 	AMainPlayerState();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	URpcGasAttributeSet* GetAttributeSet() const {return RpcGasAttributeSet;}
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<URpcGasAbilityComponent>AbilitySystemComponent;
