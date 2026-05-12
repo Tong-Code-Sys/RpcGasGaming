@@ -46,4 +46,10 @@ private:
 	//绑定的Pawn、ASC、Attribute初始化没成功时绑定的函数
 	UFUNCTION()
 	void OnAscInitialized(UAbilitySystemComponent* ASC,UAttributeSet* AS);
+	//确定AttributeSet是否成功赋予初始属性
+	UFUNCTION()
+	void InitializeAttributeDelegate();
+	//当AttributeSet是否成功赋予初始属性
+	UFUNCTION()
+	void BindToAttributeChanges();
 };
