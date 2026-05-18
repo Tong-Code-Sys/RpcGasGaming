@@ -3,6 +3,7 @@
 
 #include "CreatureBase.h"
 #include "AbilitySystemComponent.h"
+#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
 
@@ -117,6 +118,7 @@ void ACreatureBase::InitializeAttribute() const
 	checkf(IsValid(InitializeAttributeEffect),TEXT("InitializeAttributeEffectNotSet"))
 	// ==========================================
 	// 1. 创建效果上下文
+	
 	// - 记录"这次属性修改是谁发起的"（Instigator 等）
 	// - 初始属性是角色自己给自己的，所以用默认上下文即可
 	// ==========================================
@@ -135,7 +137,17 @@ void ACreatureBase::InitializeAttribute() const
 	// - 这一步后，CurrentHealth、MaxHealth 等属性就被赋予了初始值
 	// - 注意：必须具有服务器权限才能执行（服务器或单机）
 	// ==========================================
-	GetAbilitySystemComponent()->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	FActiveGameplayEffectHandle Handle=GetAbilitySystemComponent()->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	// 4. 将初始化bAttributesInitialized值改为真，同时判断后广播已经初始化
+	if (IsValid(GetAttributeSet())&&Handle.IsValid())
+	{
+		URpcGasAttributeSet*Attribute=Cast<URpcGasAttributeSet>(GetAttributeSet());
+		if (!Attribute->bAttributesInitialized)
+		{
+			Attribute->bAttributesInitialized=true;
+			Attribute->OnAttributesInitialized.Broadcast();
+		}
+	}
 }
 
 void ACreatureBase::ComboAttack()

@@ -3,6 +3,8 @@
 
 #include "RpcGas_WidgetComponent.h"
 
+#include "RpcGas_AttributeWidget.h"
+#include "Blueprint/WidgetTree.h"
 #include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/Component/RpcGasAttributeSet.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
@@ -83,7 +85,31 @@ void URpcGas_WidgetComponent::InitializeAttributeDelegate()
 
 void URpcGas_WidgetComponent::BindToAttributeChanges()
 {
-	UE_LOG(LogTemp,Error,TEXT("BeginPlay"))
+	//循环所有想要绑定UI的属性键值对
+	for (const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair:AttributeMap)
+	{
+		BindWidgetToAttributeChanges(GetUserWidgetObject(),Pair);
+		//如果GetUserWidgetObject()的类型不是URpcGas_AttributeWidget,而是一个包含多个URpcGas_AttributeWidget的Widget,就需要递归调用BindWidgetToAttributeChanges函数来绑定每个子Widget
+		GetUserWidgetObject()->WidgetTree->ForEachWidget([this,Pair](UWidget* ChildWidget)
+		{
+			BindWidgetToAttributeChanges(ChildWidget,Pair);
+		});
+	}
+}
+
+void URpcGas_WidgetComponent::BindWidgetToAttributeChanges(UWidget* BindWidget,
+	const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair) const
+{
+	URpcGas_AttributeWidget* AttributeWidget=Cast<URpcGas_AttributeWidget>(BindWidget);
+	if (!IsValid(AttributeWidget))return;
+	if (!AttributeWidget->MatchesAttributes(Pair))return;
+	//调用属性变化的函数，从URpcGas_AttributeWidget中调用蓝图响应函数
+	AttributeWidget->OnAttributeChange(Pair,RpcGasAttributeSet.Get());
+	//绑定在每次属性值被修改时广播,每次调用URpcGas_AttributeWidget的OnAttributeChange,在这个函数中调用蓝图响应函数
+	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(Pair.Key).AddLambda([AttributeWidget,this,Pair](const FOnAttributeChangeData& OnAttributeChangeData)
+	{
+		AttributeWidget->OnAttributeChange(Pair,RpcGasAttributeSet.Get());
+	});
 }
 
 

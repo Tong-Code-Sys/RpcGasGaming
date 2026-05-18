@@ -4,6 +4,7 @@
 
 #include "Components/WidgetComponent.h"
 #include "CoreMinimal.h"
+#include "AttributeSet.h"
 #include "RpcGas_WidgetComponent.generated.h"
 
 
@@ -20,10 +21,13 @@ class RPCGASGAMING_API URpcGas_WidgetComponent : public UWidgetComponent
 public:
 	// Sets default values for this component's properties
 	URpcGas_WidgetComponent();
-
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+	//键值对，在蓝图编辑器中可以选择属性来绑定UI
+	UPROPERTY(EditAnywhere)
+	TMap<FGameplayAttribute, FGameplayAttribute> AttributeMap;
 
 public:
 	// Called every frame
@@ -40,7 +44,7 @@ private:
 	
 	
 	//初始化弱指针Pawn、ASC、Attribute(不影响生命周期)
-	void InitAbilitySystemData() ;
+	void InitAbilitySystemData();
 	//返回是否绑定的Pawn、ASC、Attribute初始化成功
 	bool IsAscInitialized() const;
 	//绑定的Pawn、ASC、Attribute初始化没成功时绑定的函数
@@ -52,4 +56,6 @@ private:
 	//当AttributeSet是否成功赋予初始属性
 	UFUNCTION()
 	void BindToAttributeChanges();
+	
+	void BindWidgetToAttributeChanges(UWidget* Widget,const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair) const;
 };

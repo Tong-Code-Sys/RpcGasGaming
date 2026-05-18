@@ -18,14 +18,6 @@ void URpcGasAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePrope
 void URpcGasAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data)
 {
 	Super::PostGameplayEffectExecute(Data);
-	//服务器端触发（PostGameplayEffectExecute）
-	//服务器上第一次有 任意 GE 执行并修改了这个 AttributeSet 的属性时（比如初始化 GE 给角色设置了初始生命值），bAttributesInitialized 从 false 变成 true
-	//然后广播 OnAttributesInitialized 委托，通知其他系统"属性已经就绪了"
-	if (!bAttributesInitialized)
-	{
-		bAttributesInitialized=true;
-		OnAttributesInitialized.Broadcast();
-	}
 }
 
 void URpcGasAttributeSet::OnRep_AttributesInitialized()

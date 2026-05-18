@@ -25,11 +25,13 @@ void ATribesman::BeginPlay()
 	Super::BeginPlay();
 	if (!IsValid(GetAbilitySystemComponent()))return;
 	GetAbilitySystemComponent()->InitAbilityActorInfo(this,this);
+	if (HasAuthority())
+	{
+		GiveStartUpAbilities();
+		InitializeAttribute();
+	}
 	//广播ASC已经初始化完成
 	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
-	if (!HasAuthority())return;
-	GiveStartUpAbilities();
-	InitializeAttribute();
 }
 
 UAbilitySystemComponent* ATribesman::GetAbilitySystemComponent() const
