@@ -8,14 +8,15 @@
 #include "GameFramework/Character.h"
 #include "CreatureBase.generated.h"
 
+struct FGameplayEffectSpecHandle;
+struct FGameplayTag;
 class UAttributeSet;
 class UGameplayEffect;
 class URpcGasAttributeSet;
 class AWeaponBase;
-struct FGameplayTag;
 class UGameplayAbility;
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FASCInitialize,UAbilitySystemComponent*,ASC,UAttributeSet*,AS);
+//广播ASC和AS已经初始化完毕
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAscAsInitialize,UAbilitySystemComponent*,ASC,UAttributeSet*,AS);
 
 UCLASS()
 class RPCGASGAMING_API ACreatureBase : public ACharacter,public IAbilitySystemInterface
@@ -23,58 +24,61 @@ class RPCGASGAMING_API ACreatureBase : public ACharacter,public IAbilitySystemIn
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this character's properties
 	ACreatureBase();
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual UAttributeSet* GetAttributeSet() const {return nullptr;}
-	
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	//广播ASC和AS已经初始化完毕
 	UPROPERTY(BlueprintAssignable)
-	FASCInitialize OnAscInitialize;
+	FAscAsInitialize OnAscInitialize;
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-	virtual void LeftClick();
-	virtual void RightClick();
+	//鼠标左右键事件
+	virtual void LeftClick(){};
+	virtual void RightClick(){};
+	//闪避事件
+	virtual void CreatureDodge(){};
 
 public:
-	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 protected:
-	//属性集
+	// GAS 核心:
+	// 属性集
 	UPROPERTY()
-	TObjectPtr<URpcGasAttributeSet> AttributeSet = nullptr; 
-	//武器
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<AWeaponBase>WeaponClass;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<AWeaponBase>UsingWeapon;
-	//生成武器
-	virtual void SpawnWeapon(FName WeaponSocketName);
-	//动作扭曲插件
-	UPROPERTY(BlueprintReadOnly)
-	UMotionWarpingComponent* MotionWarpingComponent;
-	//激活技能函数
-	void ActiveAbility(const FGameplayTag& AbilityTag) const;
-	//开始时给予初始技能
-	virtual void GiveStartUpAbilities();
-	//初始技能，不需要特殊获得
-	UPROPERTY(EditDefaultsOnly,Category="Abilities")
+	TObjectPtr<URpcGasAttributeSet> AttributeSet = nullptr;
+	// 初始化属性的 GE（蓝图里配）
+	UPROPERTY(EditDefaultsOnly, Category = "GAS|Attributes")
+	TSubclassOf<UGameplayEffect> InitializeAttributeEffect;
+	// 初始技能列表（蓝图里配）
+	UPROPERTY(EditDefaultsOnly, Category = "GAS|Abilities")
 	TArray<TSubclassOf<UGameplayAbility>> StartUpCreatureAbilities;
-	//开始时给予初始属性
-	void InitializeAttribute() const;
-	//初始化属性
-	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UGameplayEffect>InitializeAttributeEffect;
 	
+	// 初始化流程：
+	// 赋予初始技能
+	virtual void GiveStartUpAbilities();
+	// 初始化属性（应用 InitializeAttributeEffect）
+	void InitializeAttribute();
+	// 子类重写，注入差异化初始数值
+	virtual void ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle) {}
+	// 初始化数据表格
+	UPROPERTY(EditAnywhere, Category = "GAS|DataTable")
+	UDataTable* CreatureDataTable;
+	//单位名称
+	UPROPERTY(EditAnywhere, Category = "GAS|CreatureName")
+	FName CreatureName;
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS|Weapon")
+	TObjectPtr<AWeaponBase> UsingWeapon;
+	virtual void SpawnWeapon();
+	
+	// 动作扭曲:
+	UPROPERTY(BlueprintReadOnly, Category = "GAS|MotionWarping")
+	UMotionWarpingComponent* MotionWarpingComponent;
+	
+
 public:
-	UMotionWarpingComponent* GetMotionWarpingComponent() const {return MotionWarpingComponent;}
-	//连段逻辑
-	virtual void ComboAttack();
 	AWeaponBase* GetCreatureWeapon() const {return UsingWeapon;}
+	UMotionWarpingComponent* GetMotionWarpingComponent() const {return MotionWarpingComponent;}
 };

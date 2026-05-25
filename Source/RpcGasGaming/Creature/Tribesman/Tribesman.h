@@ -22,6 +22,9 @@ protected:
 	virtual void BeginPlay() override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual UAttributeSet* GetAttributeSet() const override;
+	//*===================*//
+	//子类初始化单位属性
+	virtual void ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle) override;
 
 public:
 	// Called every frame

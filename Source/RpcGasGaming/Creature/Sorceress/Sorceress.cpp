@@ -15,7 +15,6 @@
 #include "InputMappingContext.h"
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
-#include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
 // Sets default values
 ASorceress::ASorceress()
 {

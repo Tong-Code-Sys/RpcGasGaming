@@ -3,8 +3,10 @@
 
 #include "MainPlayerState.h"
 
-#include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
-#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
+#include "AbilitySystemComponent.h"
+#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
+#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+
 
 AMainPlayerState::AMainPlayerState()
 {

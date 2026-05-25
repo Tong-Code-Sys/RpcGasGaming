@@ -5,10 +5,10 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
-#include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 
 void UAN_SendCommonAttackEventToActor::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
-                                      const FAnimNotifyEventReference& EventReference)
+                                              const FAnimNotifyEventReference& EventReference)
 {
 	Super::Notify(MeshComp, Animation, EventReference);
 	if (IAbilitySystemInterface* ASCInterface = Cast<IAbilitySystemInterface>(MeshComp->GetOwner()))
@@ -18,7 +18,7 @@ void UAN_SendCommonAttackEventToActor::Notify(USkeletalMeshComponent* MeshComp, 
 		{
 			FGameplayEventData Data;
 			Data.Instigator = MeshComp->GetOwner();
-			Asc->HandleGameplayEvent(GasRpcTags::GasRpcAbilities::Event_Attack_CommonAttack,&Data);
+			//Asc->HandleGameplayEvent(GasRpcTags::GasRpcAbilities::Event_Attack_CommonAttack,&Data);
 		}
 	}
 }

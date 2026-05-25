@@ -8,6 +8,8 @@
 #include "RpcGas_WidgetComponent.generated.h"
 
 
+class URpcGas_AttributeBarWidget;
+struct FStatusBarAttributes;
 class UAttributeSet;
 class URpcGasAttributeSet;
 class URpcGasAbilityComponent;
@@ -25,12 +27,14 @@ public:
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
-	//键值对，在蓝图编辑器中可以选择属性来绑定UI
+	//单个需要绑定的属性
 	UPROPERTY(EditAnywhere)
-	TMap<FGameplayAttribute, FGameplayAttribute> AttributeMap;
+	TArray<FGameplayAttribute> SingleBindAttribute;
+	//进度条类属性，在蓝图编辑器中可以选择属性来绑定UI
+	UPROPERTY(EditAnywhere)
+	TArray<FStatusBarAttributes> AttributesProgressBars;
 
 public:
-	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 	
@@ -56,6 +60,5 @@ private:
 	//当AttributeSet是否成功赋予初始属性
 	UFUNCTION()
 	void BindToAttributeChanges();
-	
-	void BindWidgetToAttributeChanges(UWidget* Widget,const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair) const;
+	void BindWidgetToAttributeBarChanges(URpcGas_AttributeBarWidget* AttributeBarWidget,const FStatusBarAttributes& AttributeBar) const;
 };

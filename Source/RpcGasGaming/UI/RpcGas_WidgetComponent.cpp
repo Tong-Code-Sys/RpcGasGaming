@@ -3,11 +3,12 @@
 
 #include "RpcGas_WidgetComponent.h"
 
-#include "RpcGas_AttributeWidget.h"
+#include "RpcGas_AttributeBarWidget.h"
 #include "Blueprint/WidgetTree.h"
-#include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
-#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
+
 #include "RpcGasGaming/Creature/CreatureBase.h"
+#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
+#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 
 
 // Sets default values for this component's properties
@@ -25,6 +26,7 @@ URpcGas_WidgetComponent::URpcGas_WidgetComponent()
 void URpcGas_WidgetComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	//尝试获取三个RpcGasAttributeSet,RpcGasAbilityComponent,CreatureBase所需指针的值
 	InitAbilitySystemData();
 	//查看RpcGasAttributeSet和RpcGasAbilityComponent是否有效
 	if (!IsAscInitialized())
@@ -49,7 +51,6 @@ void URpcGas_WidgetComponent::TickComponent(float DeltaTime, ELevelTick TickType
 
 void URpcGas_WidgetComponent::InitAbilitySystemData()
 {
-	//尝试获取三个WidgetComponent所需指针的值
 	CreatureBase = Cast<ACreatureBase>(GetOwner());
 	RpcGasAttributeSet = Cast<URpcGasAttributeSet>(CreatureBase->GetAttributeSet());
 	RpcGasAbilityComponent=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
@@ -85,30 +86,49 @@ void URpcGas_WidgetComponent::InitializeAttributeDelegate()
 
 void URpcGas_WidgetComponent::BindToAttributeChanges()
 {
-	//循环所有想要绑定UI的属性键值对
-	for (const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair:AttributeMap)
+	//循环所有想要绑定UI的进度条类属性
+	GetUserWidgetObject()->WidgetTree->ForEachWidget([&](UWidget* ChildWidget)
 	{
-		BindWidgetToAttributeChanges(GetUserWidgetObject(),Pair);
-		//如果GetUserWidgetObject()的类型不是URpcGas_AttributeWidget,而是一个包含多个URpcGas_AttributeWidget的Widget,就需要递归调用BindWidgetToAttributeChanges函数来绑定每个子Widget
-		GetUserWidgetObject()->WidgetTree->ForEachWidget([this,Pair](UWidget* ChildWidget)
+		URpcGas_AttributeBarWidget* AttributeWidget=Cast<URpcGas_AttributeBarWidget>(ChildWidget);
+		if (!IsValid(AttributeWidget)) return;
+		for (auto& AttributesProgressBars:AttributesProgressBars)
 		{
-			BindWidgetToAttributeChanges(ChildWidget,Pair);
-		});
-	}
+			if (AttributeWidget->StatusBarMatches(AttributesProgressBars))
+			{
+				BindWidgetToAttributeBarChanges(AttributeWidget,AttributesProgressBars);
+				break;
+			}
+		}
+	});
 }
 
-void URpcGas_WidgetComponent::BindWidgetToAttributeChanges(UWidget* BindWidget,
-	const TTuple<FGameplayAttribute, FGameplayAttribute>& Pair) const
+void URpcGas_WidgetComponent::BindWidgetToAttributeBarChanges(URpcGas_AttributeBarWidget* AttributeBarWidget,
+	const FStatusBarAttributes& AttributeBar) const
 {
-	URpcGas_AttributeWidget* AttributeWidget=Cast<URpcGas_AttributeWidget>(BindWidget);
-	if (!IsValid(AttributeWidget))return;
-	if (!AttributeWidget->MatchesAttributes(Pair))return;
-	//调用属性变化的函数，从URpcGas_AttributeWidget中调用蓝图响应函数
-	AttributeWidget->OnAttributeChange(Pair,RpcGasAttributeSet.Get());
-	//绑定在每次属性值被修改时广播,每次调用URpcGas_AttributeWidget的OnAttributeChange,在这个函数中调用蓝图响应函数
-	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(Pair.Key).AddLambda([AttributeWidget,this,Pair](const FOnAttributeChangeData& OnAttributeChangeData)
+	AttributeBarWidget->OnAttributeChange(AttributeBar,RpcGasAttributeSet.Get());
+	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.CurrentAttribute)
+	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
 	{
-		AttributeWidget->OnAttributeChange(Pair,RpcGasAttributeSet.Get());
+		if (RpcGasAttributeSet.IsValid())
+		{
+			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
+		}
+	});
+	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.RegenAttribute)
+	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
+	{
+		if (RpcGasAttributeSet.IsValid())
+		{
+			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
+		}
+	});
+	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.MaxAttribute)
+	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
+	{
+		if (RpcGasAttributeSet.IsValid())
+		{
+			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
+		}
 	});
 }
 

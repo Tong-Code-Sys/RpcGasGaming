@@ -2,7 +2,6 @@
 
 
 #include "Samurai.h"
-
 #include "AbilitySystemComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -12,10 +11,11 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "RpcGasGaming/RpcGasGaming.h"
-#include "RpcGasGaming/Component/RpcGasAttributeSet.h"
+#include "RpcGasGaming/Combat/CombatInformation.h"
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
-#include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 #include "RpcGasGaming/SaveGame/CustomKeySaveGame.h"
 #include "RpcGasGaming/UMG/Mainmenu/KeySettingWidget.h"
 #define ADD_ACTION_IMC(EventName) if (PlayerInputDT->GetRowMap().Contains(TEXT(EventName)))\
@@ -36,6 +36,7 @@ ASamurai::ASamurai()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	CreatureName="Samurai";
 	CameraComponent=CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComponent"));
 	SpringArmComponent=CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArmComponent"));
 	SpringArmComponent->SetupAttachment(RootComponent);
@@ -47,7 +48,7 @@ void ASamurai::BeginPlay()
 {
 	Super::BeginPlay();
 	SetUpPlayerInputData();
-	SpawnWeapon(TEXT("Katana"));
+	SpawnWeapon();
 }
 	
 
@@ -71,6 +72,10 @@ void ASamurai::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 		{
 			MyEnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Triggered,this,&ASamurai::RightClick);
 		}
+		if (UInputAction*InputAction=GetInputAction(TEXT("Dodge")))
+		{
+			MyEnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Started,this,&ASamurai::CreatureDodge);
+		}
 	}
 }
 
@@ -82,6 +87,47 @@ UAbilitySystemComponent* ASamurai::GetAbilitySystemComponent() const
 		return MainPlayerState->GetAbilitySystemComponent();
 	}
 	return nullptr;
+}
+
+void ASamurai::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
+{
+	if (!CreatureDataTable)
+	{
+		CreatureDataTable=LoadObject<UDataTable>(this,TEXT("/Script/Engine.DataTable'/Game/Data/InitCreatureDefaults/DT_CreatureDefaults.DT_CreatureDefaults'"));
+	}
+	FCreatureDefaultsSettings* Row = CreatureDataTable->FindRow<FCreatureDefaultsSettings>(CreatureName,TEXT("找不到对应单位"));
+	if (!Row) return;
+	// 生存
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthCurrent, Row->Health_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthMax,Row->Health_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthRegen, Row->Health_Regen);
+	
+	//法力值
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaCurrent, Row->Mana_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaMax, Row->Mana_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaRegen, Row->Mana_Regen);
+    
+	//怒气
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryCurrent, Row->Fury_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryMax, Row->Fury_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryDecay, Row->Fury_Decay);
+	
+	// 体力
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaCurrent, Row->Stamina_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaMax, Row->Stamina_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaRegen, Row->Stamina_Regen);
+    
+	// 主属性
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Strength, Row->Strength);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Agility, Row->Agility);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Intelligence, Row->Intelligence);
+    
+	// 战斗属性
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Armor, Row->Armor);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_MagicResist, Row->MagicResist);
+    
+	// 等级
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_CreatureLevel, Row->CreatureLevel);
 }
 
 UAttributeSet* ASamurai::GetAttributeSet() const
@@ -145,17 +191,84 @@ void ASamurai::SetUpPlayerInputData()
 		AddAxisActionImc(TEXT("MoveLeft"),EAxis::X,true);*/
 		ADD_ACTION_IMC("LeftClick")
 		ADD_ACTION_IMC("RightClick")
+		ADD_ACTION_IMC("Dodge")
 		UEnhancedInputLocalPlayerSubsystem* EnhancedInputLocalPlayerSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
 		EnhancedInputLocalPlayerSubsystem->AddMappingContext(Imc_Player,0);
 	}
 }
 
-void ASamurai::SpawnWeapon(FName WeaponSocketName)
+
+
+void ASamurai::PossessedBy(AController* NewController)
 {
-	Super::SpawnWeapon(WeaponSocketName);
+	Super::PossessedBy(NewController);
+	//存储玩家控制器
+	if (!PlayerPC)
+	PlayerPC = Cast<APlayerPC>(NewController);
+	//服务器InitAbilityActorInfo
+	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())return;
+	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
+	//广播AbilitySystemComponent已经初始化
+	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
+	//赋予初始属性值
+	InitializeAttribute();
+	//赋予初始技能
+	GiveStartUpAbilities();
 }
 
+void ASamurai::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	//客户端InitAbilityActorInfo
+	if (!IsValid(GetAbilitySystemComponent()))
+	{
+		return;
+	}
+	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
+	//广播AbilitySystemComponent已经初始化
+	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
+}
 
+//左键攻击逻辑
+void ASamurai::LeftClick()
+{
+	UE_LOG(LogTemp,Warning,TEXT("LeftClick"));
+}
+//右键移动逻辑
+void ASamurai::RightClick()
+{
+	if (GetCharacterMovement()->IsFalling())return;
+	FHitResult HitResult;
+	if(PlayerPC->HitResultUnderCursor(HitResult))
+	{
+		FVector TargetLocation = HitResult.Location;
+		FVector SelfLocation = GetActorLocation();
+		TargetLocation.Z=SelfLocation.Z;
+		FVector Direction = TargetLocation-SelfLocation;
+		if (Direction.SizeSquared()>10000)
+		{
+			AddMovementInput(Direction.GetSafeNormal(), 1.0f);
+		}
+	}
+}
+
+void ASamurai::CreatureDodge()
+{
+	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcAbilitiesTags::Ability_Action_Dodge);
+	GetAbilitySystemComponent()->TryActivateAbilitiesByTag(TagContainer,true);
+}
+
+/*void ASamurai::Move(const FInputActionValue& InputActionValue)
+{
+	FVector2D Value = InputActionValue.Get<FVector2D>();
+	// 获取控制器的旋转（这个值由鼠标/右摇杆决定）
+	FRotator ControlRotation = GetControlRotation();
+	//转换为四元数(因为有方法可以直接获得向前向右向量)
+	FQuat Quat=ControlRotation.Quaternion();
+   //输入操作
+	AddMovementInput(Quat.GetForwardVector(), Value.Y);
+	AddMovementInput(Quat.GetRightVector(), Value.X); 
+}*/
 /*void ASamurai::AddAxisActionImc(FName KeyEventName, EAxis::Type Axis, bool Negate)
 {
 	if (PlayerInputDT)
@@ -181,101 +294,4 @@ void ASamurai::SpawnWeapon(FName WeaponSocketName)
 	}
 }*/
 
-/*void ASamurai::Move(const FInputActionValue& InputActionValue)
-{
-	FVector2D Value = InputActionValue.Get<FVector2D>();
-	// 获取控制器的旋转（这个值由鼠标/右摇杆决定）
-	FRotator ControlRotation = GetControlRotation();
-	//转换为四元数(因为有方法可以直接获得向前向右向量)
-	FQuat Quat=ControlRotation.Quaternion();
-   //输入操作
-	AddMovementInput(Quat.GetForwardVector(), Value.Y);
-	AddMovementInput(Quat.GetRightVector(), Value.X); 
-}*/
-
-void ASamurai::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-	//存储玩家控制器
-	if (!PlayerPC)
-	PlayerPC = Cast<APlayerPC>(NewController);
-	//服务器InitAbilityActorInfo
-	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())return;
-	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
-	//广播AbilitySystemComponent已经初始化
-	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
-	//赋予初始技能
-	GiveStartUpAbilities();
-	//赋予初始属性值
-	InitializeAttribute();
-}
-
-void ASamurai::OnRep_PlayerState()
-{
-	Super::OnRep_PlayerState();
-	//客户端InitAbilityActorInfo
-	if (!IsValid(GetAbilitySystemComponent()))
-	{
-		return;
-	}
-	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
-	//广播AbilitySystemComponent已经初始化
-	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
-}
-
-void ASamurai::LeftClick()
-{
-	if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
-	{
-		// 打印当前角色身上所有标签
-		FGameplayTagContainer OwnedTags;
-		ASC->GetOwnedGameplayTags(OwnedTags);
-		if (!ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow)&&!ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_One))
-		{
-			// 角色身上没有任意一个 ComboAttack 相关标签
-			FGameplayTagContainer MyContainer(FGameplayTag::RequestGameplayTag(FName("Ability.ComboAttack.One")));
-			ASC->TryActivateAbilitiesByTag(MyContainer);
-		}
-		else
-		{
-			if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow))
-			{
-				ASC->RemoveLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
-			}
-			if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_One))
-			{
-				FGameplayTagContainer MyContainer(FGameplayTag::RequestGameplayTag(FName("Ability.ComboAttack.Two")));
-				ASC->TryActivateAbilitiesByTag(MyContainer);
-			}
-			else if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_Two))
-			{
-				FGameplayTagContainer MyContainer(FGameplayTag::RequestGameplayTag(FName("Ability.ComboAttack.Three")));
-				ASC->TryActivateAbilitiesByTag(MyContainer);
-			}
-			else if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_Three))
-			{
-				FGameplayTagContainer MyContainer(FGameplayTag::RequestGameplayTag(FName("Ability.ComboAttack.Four")));
-				ASC->TryActivateAbilitiesByTag(MyContainer);
-			}
-		}
-	}
-}
-
-
-void ASamurai::RightClick()
-{
-	if (GetCharacterMovement()->IsFalling())return;
-	FHitResult HitResult;
-	if(PlayerPC->HitResultUnderCursor(HitResult))
-	{
-		FVector TargetLocation = HitResult.Location;
-		FVector SelfLocation = GetActorLocation();
-		TargetLocation.Z=SelfLocation.Z;
-		FVector Direction = TargetLocation-SelfLocation;
-		if (Direction.SizeSquared()>10000)
-		{
-			AddMovementInput(Direction.GetSafeNormal(), 1.0f);
-		}
-	}
-}
 

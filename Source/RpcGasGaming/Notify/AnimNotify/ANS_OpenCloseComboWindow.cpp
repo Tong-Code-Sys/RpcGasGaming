@@ -3,13 +3,15 @@
 
 #include "ANS_OpenCloseComboWindow.h"
 
-#include "AbilitySystemComponent.h"
-#include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
+
+
 #include "RpcGasGaming/Creature/CreatureBase.h"
-#include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
+
 
 void UANS_OpenCloseComboWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
-                                          float TotalDuration, const FAnimNotifyEventReference& EventReference)
+                                            float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
 	if (!MeshComp) return;
@@ -18,7 +20,7 @@ void UANS_OpenCloseComboWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UA
 	URpcGasAbilityComponent* ASC=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
 	if (ASC)
 	{
-		ASC->AddLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
+		//ASC->AddLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
 	}
 }
 
@@ -32,9 +34,9 @@ void UANS_OpenCloseComboWindow::NotifyEnd(USkeletalMeshComponent* MeshComp, UAni
 	URpcGasAbilityComponent* ASC=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
 	if (ASC)
 	{
-		if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow))
+		/*if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow))
 		{
-			ASC->RemoveLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
-		}
+			//ASC->RemoveLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
+		}*/
 	}
 }

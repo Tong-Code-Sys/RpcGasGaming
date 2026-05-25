@@ -4,9 +4,10 @@
 #include "WeaponBase.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "Components/CapsuleComponent.h"
-#include "RpcGasGaming/Component/RpcGasAbilityComponent.h"
+
 #include "RpcGasGaming/Creature/CreatureBase.h"
-#include "RpcGasGaming/GasSystem/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 
 
 // Sets default values
@@ -14,10 +15,12 @@ AWeaponBase::AWeaponBase()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	WeaponSkeletalMesh=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WeaponSkeletalMesh"));
 	CollisionCapsule=CreateDefaultSubobject<UCapsuleComponent>(TEXT("CollisionCapsule"));
 	CollisionCapsule->SetupAttachment(WeaponSkeletalMesh);
 	CollisionCapsule->OnComponentBeginOverlap.AddDynamic(this, &AWeaponBase::OnWeaponCollisionBeginOverlap);
+	WeaponSkeletalMesh->SetupAttachment(RootComponent);
 	// 默认关闭碰撞，等 NotifyState 打开
 	CollisionCapsule->SetCollisionProfileName(TEXT("NoCollision"));
 }
