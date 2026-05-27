@@ -14,44 +14,88 @@ bool URpcGas_AttributeBarWidget::StatusBarMatches(const FStatusBarAttributes& Ba
 
 void URpcGas_AttributeBarWidget::OnAttributeChange(const FStatusBarAttributes& AttributeBarValue,const URpcGasAttributeSet* AttributeSet)
 {
-	//返回的是属性的当前值
+    if (!AttributeSet)
+    {
+        return;
+    }
+    // 读取属性
 	const float CurrentAttributeValue = AttributeBarValue.CurrentAttribute.GetNumericValue(AttributeSet);
 	const float MaxAttributeValue = AttributeBarValue.MaxAttribute.GetNumericValue(AttributeSet);
 	const float RegenAttributeValue = AttributeBarValue.RegenAttribute.GetNumericValue(AttributeSet);
-	float NewPercent = (MaxAttributeValue > 0.0f) ? CurrentAttributeValue / MaxAttributeValue : 0.0f;
-	
-	ProgressBar_Current->SetPercent(NewPercent);
-	if (NewPercent<ProgressBar_Buffer->GetPercent())
-	{
-		// 重设定时器（延迟 + 循环插值）
-		GetWorld()->GetTimerManager().SetTimer(
-			BufferTimerHandle,
-			[this,NewPercent]()
-			{
-				float BufferPercent = ProgressBar_Buffer->GetPercent();
-				if (BufferPercent - NewPercent <= BufferLerpSpeed)
-				{
-					// 距离小于一步，直接到位
-					ProgressBar_Buffer->SetPercent(NewPercent);
-					GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
-				}
-				else
-				{
-					BufferPercent -= BufferLerpSpeed;
-					ProgressBar_Buffer->SetPercent(BufferPercent);
-				}
-			},
-			0.016f, 
-			true,
-			0.f
-		);
-	}
-	else
-	{
-		// 回血直接跳
-		ProgressBar_Buffer->SetPercent(NewPercent);
-	}
-	BlueprintOnAttributeChange(CurrentAttributeValue,MaxAttributeValue);
+	CurrentTargetPercent = (MaxAttributeValue > KINDA_SMALL_NUMBER) ? CurrentAttributeValue / MaxAttributeValue : 0.0f;
+	CurrentTargetPercent = FMath::Clamp(CurrentTargetPercent, 0.0f, 1.0f);
+	float CurrentPercent = ProgressBar_Current->GetPercent();
+    float BufferPercent = ProgressBar_Buffer->GetPercent();
+    // === Current 条：立即降，缓动升 ===
+    if (CurrentTargetPercent <= CurrentPercent)
+    {
+        // 掉血：清理上升计时器，立即更新
+        if (GetWorld()->GetTimerManager().IsTimerActive(CurrentTimerHandle))
+        {
+            GetWorld()->GetTimerManager().ClearTimer(CurrentTimerHandle);
+        }
+        ProgressBar_Current->SetPercent(CurrentTargetPercent);
+    }
+    else
+    {
+        // 回血：仅在计时器未激活时才创建新的
+        if (!GetWorld()->GetTimerManager().IsTimerActive(CurrentTimerHandle))
+        {
+            GetWorld()->GetTimerManager().SetTimer(
+                CurrentTimerHandle,
+                [this]()
+                {
+                    float CurrentPct = ProgressBar_Current->GetPercent();
+                    // 目标可能已变化，重新获取
+                    if (CurrentTargetPercent - CurrentPct <= BufferLerpSpeed)
+                    {
+                        ProgressBar_Current->SetPercent(CurrentTargetPercent);
+                        GetWorld()->GetTimerManager().ClearTimer(CurrentTimerHandle);
+                    }
+                    else
+                    {
+                        ProgressBar_Current->SetPercent(CurrentPct + BufferLerpSpeed);
+                    }
+                },
+                0.016f, true, 0.f
+            );
+        }
+    }
+    // === Buffer 条：立即升，缓动降 ===
+    if (ProgressBar_Buffer->GetPercent() <= ProgressBar_Current->GetPercent())
+    {
+        // 回血或不变：清理下降计时器，立即更新
+        if (GetWorld()->GetTimerManager().IsTimerActive(BufferTimerHandle))
+        {
+            GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
+        }
+        ProgressBar_Buffer->SetPercent(ProgressBar_Current->GetPercent());
+    }
+    else
+    {
+        // 掉血：仅在计时器未激活时才创建新的
+        if (!GetWorld()->GetTimerManager().IsTimerActive(BufferTimerHandle))
+        {
+            GetWorld()->GetTimerManager().SetTimer(
+                BufferTimerHandle,
+                [this]()
+                {
+                    float BufferPct = ProgressBar_Buffer->GetPercent();
+                    
+                    if (BufferPct - CurrentTargetPercent <= BufferLerpSpeed)
+                    {
+                        ProgressBar_Buffer->SetPercent(CurrentTargetPercent);
+                        GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
+                    }
+                    else
+                    {
+                        ProgressBar_Buffer->SetPercent(BufferPct - BufferLerpSpeed);
+                    }
+                },
+                0.016f, true, 0.f
+            );
+        }
+    }
 }
 
 

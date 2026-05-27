@@ -3,6 +3,7 @@
 
 #include "RpcGasAttributeSet.h"
 #include "Net/UnrealNetwork.h"
+#include "GameplayEffectExtension.h"
 
 void URpcGasAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -35,6 +36,26 @@ void URpcGasAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePrope
 
 void URpcGasAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data)
 {
+	// 血量钳制
+	if (Data.EvaluatedData.Attribute == GetCurrentHealthAttribute())
+	{
+		SetCurrentHealth(FMath::Clamp(GetCurrentHealth(), 0.0f, GetMaxHealth()));
+	}
+	// 体力钳制
+	else if (Data.EvaluatedData.Attribute == GetCurrentStaminaAttribute())
+	{
+		SetCurrentStamina(FMath::Clamp(GetCurrentStamina(), 0.0f, GetMaxStamina()));
+	}
+	// 蓝量钳制
+	else if (Data.EvaluatedData.Attribute == GetCurrentManaAttribute())
+	{
+		SetCurrentMana(FMath::Clamp(GetCurrentMana(), 0.0f, GetMaxMana()));
+	}
+	// 怒气钳制
+	else if (Data.EvaluatedData.Attribute == GetCurrentFuryAttribute())
+	{
+		SetCurrentFury(FMath::Clamp(GetCurrentFury(), 0.0f, GetMaxFury()));
+	}
 	Super::PostGameplayEffectExecute(Data);
 }
 

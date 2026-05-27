@@ -50,16 +50,16 @@ protected:
 	TObjectPtr<URpcGasAttributeSet> AttributeSet = nullptr;
 	// 初始化属性的 GE（蓝图里配）
 	UPROPERTY(EditDefaultsOnly, Category = "GAS|Attributes")
-	TSubclassOf<UGameplayEffect> InitializeAttributeEffect;
-	// 初始技能列表（蓝图里配）
+	TArray<TSubclassOf<UGameplayEffect>> DefaultPassiveEffects;
+	// 初始化属性值GE（基础回血、回体力、回蓝等GE）
 	UPROPERTY(EditDefaultsOnly, Category = "GAS|Abilities")
 	TArray<TSubclassOf<UGameplayAbility>> StartUpCreatureAbilities;
 	
 	// 初始化流程：
 	// 赋予初始技能
 	virtual void GiveStartUpAbilities();
-	// 初始化属性（应用 InitializeAttributeEffect）
-	void InitializeAttribute();
+	// 应用默认被动效果（回血、回体力、回蓝等）
+	void ApplyDefaultPassiveEffects();
 	// 子类重写，注入差异化初始数值
 	virtual void ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle) {}
 	// 初始化数据表格

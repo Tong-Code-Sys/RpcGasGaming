@@ -3,8 +3,14 @@
 
 #include "RpcGasFunctionLibrary.h"
 
-float URpcGasFunctionLibrary::CalculateDodgeCost(float CreatureLevel, float Agility, float BaseCost)
+float URpcGasFunctionLibrary::CalculateDodgeCost(float CreatureLevel, float Agility)
 {
-	float Cost = BaseCost - CreatureLevel * 0.5f - Agility * 0.1f;
-	return FMath::Max(-Cost, -5.f);
+	float Cost = FMath::Max(30.f - CreatureLevel * 0.5f - Agility * 0.1f, 1.0f);
+	return Cost;
+}
+
+float URpcGasFunctionLibrary::CalculateDodgeCD(float CreatureLevel)
+{
+	float CD = FMath::Max(10.f - CreatureLevel * 0.5f, 1.0f);
+	return CD;
 }

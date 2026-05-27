@@ -5,21 +5,29 @@
 #include "AbilitySystemGlobals.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/RpcGasBfl/RpcGasFunctionLibrary.h"
 
 UDodgeCooldown::UDodgeCooldown()
 {
 	// 定义要捕获的"等级"属性
-	FGameplayEffectAttributeCaptureDefinition LevelCapture;
-	LevelCapture.AttributeToCapture = URpcGasAttributeSet::GetCreatureLevelAttribute(); // 你的敏捷属性
-	LevelCapture.AttributeSource = EGameplayEffectAttributeCaptureSource::Source; // 目标（技能释放者自身）
-	LevelCapture.bSnapshot = false; // 一般不快照，取实时值
-	RelevantAttributesToCapture.Add(LevelCapture);
+	MMC_CAPTURE_ATTRIBUTE(URpcGasAttributeSet,CreatureLevel,Source,false)
 }
 
 float UDodgeCooldown::CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const
 {
-	float BaseDuration = 10.0f;  // 之后可以修改为从DataTable 获取
-	float DodgeEquipReduction = 0.0f;
+	// 存放取出的属性值
+	float CreatureLevel = 0.0f;
+	// 统一的评估参数
+	FAggregatorEvaluateParameters EvalParams;
+	for (const FGameplayEffectAttributeCaptureDefinition& CaptureDef : RelevantAttributesToCapture)
+	{
+		// 判断当前是哪个属性，做不同处理
+		if (CaptureDef.AttributeToCapture == URpcGasAttributeSet::GetCreatureLevelAttribute())
+		{
+			GetCapturedAttributeMagnitude(CaptureDef, Spec, EvalParams, CreatureLevel);
+		}
+	}
+	float CD = URpcGasFunctionLibrary::CalculateDodgeCD(CreatureLevel);
 	// 1. 获取Source（施法者）的Actor
 	UAbilitySystemComponent* SourceASC = Spec.GetContext().GetInstigatorAbilitySystemComponent();
 	// 2. 检查获取到的ASC是否有效
@@ -31,5 +39,5 @@ float UDodgeCooldown::CalculateBaseMagnitude_Implementation(const FGameplayEffec
 			//之后加入装备系统后，通过装备系统再减少冷却
 		}
 	}
-	return BaseDuration;
+	return CD;
 }

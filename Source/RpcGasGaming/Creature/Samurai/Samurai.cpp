@@ -210,8 +210,8 @@ void ASamurai::PossessedBy(AController* NewController)
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(),this);
 	//广播AbilitySystemComponent已经初始化
 	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
-	//赋予初始属性值
-	InitializeAttribute();
+	//赋予初始属性值和GE
+	ApplyDefaultPassiveEffects();
 	//赋予初始技能
 	GiveStartUpAbilities();
 }

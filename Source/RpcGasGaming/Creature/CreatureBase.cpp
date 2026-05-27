@@ -28,9 +28,34 @@ void ACreatureBase::GiveStartUpAbilities()
 	}
 }
 
-void ACreatureBase::InitializeAttribute()
+void ACreatureBase::ApplyDefaultPassiveEffects()
 {
-	if (!IsValid(InitializeAttributeEffect))return;
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC) return;
+	URpcGasAttributeSet* RpcGasAttributeSet = Cast<URpcGasAttributeSet>(GetAttributeSet());
+	if (!IsValid(RpcGasAttributeSet)) return;
+	UE_LOG(LogTemp,Error,TEXT("HasAttribute"))
+	//创建一个"效果上下文"，记录"谁发起了这个 GE"。
+	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+	for (auto Effect : DefaultPassiveEffects)
+	{
+		if (!Effect) continue;
+		FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(
+			Effect,
+			RpcGasAttributeSet->GetCreatureLevel(),
+			ContextHandle
+		);
+		if (!SpecHandle.Data.IsValid()) continue;
+		ApplyAttributeDefaults(SpecHandle);
+		ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	}
+	// 标记已初始化并广播
+	if (!RpcGasAttributeSet->bAttributesInitialized)
+	{
+		RpcGasAttributeSet->bAttributesInitialized = true;
+		RpcGasAttributeSet->OnAttributesInitialized.Broadcast();
+	}
+	/*if (!IsValid(DefaultPassiveEffects))return;
 	// 1. 创建上下文：谁发起的初始化
 	FGameplayEffectContextHandle ContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
 	// 2. 用角色等级创建 GE 实例
@@ -38,7 +63,7 @@ void ACreatureBase::InitializeAttribute()
 	URpcGasAttributeSet* Attribute = Cast<URpcGasAttributeSet>(GetAttributeSet());
 	if (!IsValid(Attribute))return;
 	FGameplayEffectSpecHandle SpecHandle = GetAbilitySystemComponent()->MakeOutgoingSpec
-		(InitializeAttributeEffect,
+		(DefaultPassiveEffects,
 			Attribute->GetCreatureLevel(),
 			ContextHandle);
 	// 3. 子类填入各自的初始属性值
@@ -54,7 +79,7 @@ void ACreatureBase::InitializeAttribute()
 			Attribute->bAttributesInitialized=true;
 			Attribute->OnAttributesInitialized.Broadcast();
 		}
-	}
+	}*/
 }
 
 void ACreatureBase::BeginPlay()

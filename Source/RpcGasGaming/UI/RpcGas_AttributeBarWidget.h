@@ -36,9 +36,14 @@ public:
 	//缓冲条的定时器
 	UPROPERTY()
 	FTimerHandle BufferTimerHandle;
+	UPROPERTY()
+	FTimerHandle CurrentTimerHandle;
+	//当前条的百分比
+	UPROPERTY(EditAnywhere,Category="Attributes")
+	float CurrentTargetPercent = 0.f;
 	//缓冲条变化速率
 	UPROPERTY(EditAnywhere,Category="Attributes")
-	float BufferLerpSpeed=0.05f;
+	float BufferLerpSpeed = 0.05f;
 	
 	//****************************//
 	UPROPERTY(EditAnywhere,Category="Attributes")

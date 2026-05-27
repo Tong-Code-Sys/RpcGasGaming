@@ -31,7 +31,7 @@ void ATribesman::BeginPlay()
 	if (HasAuthority())
 	{
 		GiveStartUpAbilities();
-		InitializeAttribute();
+		ApplyDefaultPassiveEffects();
 		UE_LOG(LogTemp,Error,TEXT("Tribesman BeginPlay InitAbilityActorInfo"));
 	}
 	SpawnWeapon();
