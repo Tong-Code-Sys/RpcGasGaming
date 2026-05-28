@@ -2,9 +2,7 @@
 
 
 #include "AbilityBase.h"
-#include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
-#include "RpcGasGaming/Combat/CombatInformation.h"
 
 void UAbilityBase::PreActivate(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo,
@@ -35,22 +33,6 @@ void UAbilityBase::CancelAbility(const FGameplayAbilitySpecHandle Handle, const 
 	const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateCancelAbility)
 {
 	Super::CancelAbility(Handle, ActorInfo, ActivationInfo, bReplicateCancelAbility);
-}
-
-void UAbilityBase::PlayMontageAndBind(UAnimMontage* MontageToPlay,FName SectionName,float Rate)
-{
-	if (MontageToPlay)
-	{
-		//播放蒙太奇
-		UAbilityTask_PlayMontageAndWait* PlayMontage = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this, NAME_None, MontageToPlay, Rate, SectionName, true, 1, 0, false);
-		//绑定回调函数
-		PlayMontage->OnBlendedIn.AddDynamic(this, &UAbilityBase::OnMontageBlendedIn);
-		PlayMontage->OnBlendOut.AddDynamic(this, &UAbilityBase::OnMontageBlendedOut);
-		PlayMontage->OnCompleted.AddDynamic(this, &UAbilityBase::OnMontageCompleted);
-		PlayMontage->OnCancelled.AddDynamic(this, &UAbilityBase::OnMontageCancelled);
-		PlayMontage->OnInterrupted.AddDynamic(this, &UAbilityBase::OnMontageInterrupted);
-		PlayMontage->Activate();
-	}
 }
 
 

@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
-#include "UITypes.generated.h"
+#include "RpcGasWidgetData.generated.h"
 
 USTRUCT(BlueprintType)
 struct FStatusBarAttributes

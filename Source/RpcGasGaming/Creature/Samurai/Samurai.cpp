@@ -11,13 +11,14 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "RpcGasGaming/RpcGasGaming.h"
-#include "RpcGasGaming/Combat/CombatInformation.h"
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
+#include "RpcGasGaming/GasFramework/Abilities/Samurai/SamuraiAttackCommon.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 #include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 #include "RpcGasGaming/SaveGame/CustomKeySaveGame.h"
 #include "RpcGasGaming/UMG/Mainmenu/KeySettingWidget.h"
+
 #define ADD_ACTION_IMC(EventName) if (PlayerInputDT->GetRowMap().Contains(TEXT(EventName)))\
 			{\
 				FKeyInfoHeader* KeyInfoHeader=reinterpret_cast<FKeyInfoHeader*>(PlayerInputDT->GetRowMap()[TEXT(EventName)]);\
@@ -98,36 +99,36 @@ void ASamurai::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
 	FCreatureDefaultsSettings* Row = CreatureDataTable->FindRow<FCreatureDefaultsSettings>(CreatureName,TEXT("找不到对应单位"));
 	if (!Row) return;
 	// 生存
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthCurrent, Row->Health_Current);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthMax,Row->Health_Max);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_HealthRegen, Row->Health_Regen);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Health_Current, Row->Health_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Health_Max,Row->Health_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Health_Regen, Row->Health_Regen);
 	
 	//法力值
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaCurrent, Row->Mana_Current);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaMax, Row->Mana_Max);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_ManaRegen, Row->Mana_Regen);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Mana_Current, Row->Mana_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Mana_Max, Row->Mana_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Mana_Regen, Row->Mana_Regen);
     
 	//怒气
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryCurrent, Row->Fury_Current);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryMax, Row->Fury_Max);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_FuryDecay, Row->Fury_Decay);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Fury_Current, Row->Fury_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Fury_Max, Row->Fury_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Fury_Decay, Row->Fury_Decay);
 	
 	// 体力
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaCurrent, Row->Stamina_Current);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaMax, Row->Stamina_Max);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_StaminaRegen, Row->Stamina_Regen);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Stamina_Current, Row->Stamina_Current);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Stamina_Max, Row->Stamina_Max);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Stamina_Regen, Row->Stamina_Regen);
     
 	// 主属性
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Strength, Row->Strength);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Agility, Row->Agility);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Intelligence, Row->Intelligence);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Strength, Row->Strength);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Agility, Row->Agility);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Intelligence, Row->Intelligence);
     
 	// 战斗属性
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_Armor, Row->Armor);
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_MagicResist, Row->MagicResist);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_Armor, Row->Armor);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_MagicResist, Row->MagicResist);
     
 	// 等级
-	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcAttributesTags::Data_Init_CreatureLevel, Row->CreatureLevel);
+	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_CreatureLevel, Row->CreatureLevel);
 }
 
 UAttributeSet* ASamurai::GetAttributeSet() const
@@ -232,7 +233,8 @@ void ASamurai::OnRep_PlayerState()
 //左键攻击逻辑
 void ASamurai::LeftClick()
 {
-	UE_LOG(LogTemp,Warning,TEXT("LeftClick"));
+	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcAbilitiesTags::Ability_Combat_LightAttack);
+	GetAbilitySystemComponent()->TryActivateAbilitiesByTag(TagContainer,true);
 }
 //右键移动逻辑
 void ASamurai::RightClick()
@@ -254,7 +256,7 @@ void ASamurai::RightClick()
 
 void ASamurai::CreatureDodge()
 {
-	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcAbilitiesTags::Ability_Action_Dodge);
+	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcAbilitiesTags::Ability_Movement_Dodge);
 	GetAbilitySystemComponent()->TryActivateAbilitiesByTag(TagContainer,true);
 }
 

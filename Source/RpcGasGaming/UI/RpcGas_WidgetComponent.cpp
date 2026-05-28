@@ -14,11 +14,8 @@
 // Sets default values for this component's properties
 URpcGas_WidgetComponent::URpcGas_WidgetComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
+	// WidgetComponent的Slate渲染依赖Component Tick;Gameplay UI更新不使用Tick，而是Delegate驱动
 	PrimaryComponentTick.bCanEverTick = true;
-
-	// ...
 }
 
 
@@ -26,18 +23,19 @@ URpcGas_WidgetComponent::URpcGas_WidgetComponent()
 void URpcGas_WidgetComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	//尝试获取三个RpcGasAttributeSet,RpcGasAbilityComponent,CreatureBase所需指针的值
+	// 初始化UI与GAS的桥接关系;ASC可能存在延迟初始化
 	InitAbilitySystemData();
-	//查看RpcGasAttributeSet和RpcGasAbilityComponent是否有效
-	if (!IsAscInitialized())
+	//处理存在延迟初始化的情况
+	if (!IsAbilitySystemReady())
 	{
-		//无效绑定角色身上的广播，在有效的时候调用OnAscInitialized()
+		//通过绑定单位身上的广播，在有效的时候重新初始化
 		CreatureBase->OnAscInitialize.AddDynamic(this,&URpcGas_WidgetComponent::OnAscInitialized);
-		//已经初始化跳过绑定OnAscInitialized;
 		return;
 	}
+	//处理属性初始化
 	InitializeAttributeDelegate();
 }
+
 
 
 // Called every frame
@@ -52,28 +50,28 @@ void URpcGas_WidgetComponent::TickComponent(float DeltaTime, ELevelTick TickType
 void URpcGas_WidgetComponent::InitAbilitySystemData()
 {
 	CreatureBase = Cast<ACreatureBase>(GetOwner());
+	if (!CreatureBase.IsValid()) return;
 	RpcGasAttributeSet = Cast<URpcGasAttributeSet>(CreatureBase->GetAttributeSet());
 	RpcGasAbilityComponent=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
 }
 
-bool URpcGas_WidgetComponent::IsAscInitialized() const
+bool URpcGas_WidgetComponent::IsAbilitySystemReady() const
 {
 	return RpcGasAbilityComponent.IsValid()&&RpcGasAttributeSet.IsValid();
 }
 
 void URpcGas_WidgetComponent::OnAscInitialized(UAbilitySystemComponent* ASC, UAttributeSet* AS)
 {
-	//此时RpcGasAttributeSet和RpcGasAbilityComponent已经正确初始化，赋值;
+	//延迟初始化通过角色内部广播完成，因此需要再次确认ASC和AttributeSet的有效性
 	RpcGasAttributeSet = Cast<URpcGasAttributeSet>(AS);
 	RpcGasAbilityComponent=Cast<URpcGasAbilityComponent>(ASC);
-	//再判断一次
-	if (!IsAscInitialized())return;
-	//确定AttributeSet是否收到了第一个游戏效果(赋予初始属性的GE)
+	if (!IsAbilitySystemReady())return;
 	InitializeAttributeDelegate();
 }
 
 void URpcGas_WidgetComponent::InitializeAttributeDelegate()
 {
+	//处理初始化的属性还未初始化的情况
 	if (!RpcGasAttributeSet->bAttributesInitialized)
 	{
 		RpcGasAttributeSet->OnAttributesInitialized.AddDynamic(this,&ThisClass::BindToAttributeChanges);
@@ -86,7 +84,7 @@ void URpcGas_WidgetComponent::InitializeAttributeDelegate()
 
 void URpcGas_WidgetComponent::BindToAttributeChanges()
 {
-	//循环所有想要绑定UI的进度条类属性
+	//绑定WidgetComponent的WidgetClass下需要做绑定的Widget，完成UI交互需求
 	GetUserWidgetObject()->WidgetTree->ForEachWidget([&](UWidget* ChildWidget)
 	{
 		URpcGas_AttributeBarWidget* AttributeWidget=Cast<URpcGas_AttributeBarWidget>(ChildWidget);
@@ -95,6 +93,7 @@ void URpcGas_WidgetComponent::BindToAttributeChanges()
 		{
 			if (AttributeWidget->StatusBarMatches(AttributesProgressBars))
 			{
+				//属性条类绑定
 				BindWidgetToAttributeBarChanges(AttributeWidget,AttributesProgressBars);
 				break;
 			}
@@ -103,34 +102,52 @@ void URpcGas_WidgetComponent::BindToAttributeChanges()
 }
 
 void URpcGas_WidgetComponent::BindWidgetToAttributeBarChanges(URpcGas_AttributeBarWidget* AttributeBarWidget,
-	const FStatusBarAttributes& AttributeBar) const
+	const FStatusBarAttributes& AttributeBar) 
 {
-	AttributeBarWidget->OnAttributeChange(AttributeBar,RpcGasAttributeSet.Get());
-	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.CurrentAttribute)
-	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
+	TWeakObjectPtr<URpcGas_AttributeBarWidget> WeakWidget(AttributeBarWidget);
+	if (WeakWidget.IsValid())
 	{
-		if (RpcGasAttributeSet.IsValid())
-		{
-			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
-		}
-	});
-	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.RegenAttribute)
-	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
-	{
-		if (RpcGasAttributeSet.IsValid())
-		{
-			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
-		}
-	});
-	RpcGasAbilityComponent->GetGameplayAttributeValueChangeDelegate(AttributeBar.MaxAttribute)
-	.AddLambda([this, AttributeBarWidget, AttributeBar](const FOnAttributeChangeData&)
-	{
-		if (RpcGasAttributeSet.IsValid())
-		{
-			AttributeBarWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
-		}
-	});
+		WeakWidget->OnAttributeChange(AttributeBar, RpcGasAttributeSet.Get());
+	}
+	BindAttributeDelegate(AttributeBar.CurrentAttribute, WeakWidget, AttributeBar);
+	BindAttributeDelegate(AttributeBar.RegenAttribute, WeakWidget, AttributeBar);
+	BindAttributeDelegate(AttributeBar.MaxAttribute, WeakWidget, AttributeBar);
 }
+
+void URpcGas_WidgetComponent::BindAttributeDelegate(const FGameplayAttribute& Attribute,
+	TWeakObjectPtr<URpcGas_AttributeBarWidget> WeakWidget, const FStatusBarAttributes& AttributeBar)
+{
+	TWeakObjectPtr<URpcGas_WidgetComponent> WeakThis(this);
+	FDelegateHandle Handle =
+	RpcGasAbilityComponent
+	->GetGameplayAttributeValueChangeDelegate(Attribute)
+	.AddLambda(
+	[WeakThis, WeakWidget, AttributeBar](const FOnAttributeChangeData&)
+	{
+		if (!WeakThis.IsValid()) return;
+		if (!WeakThis->RpcGasAttributeSet.IsValid()) return;
+		if (!WeakWidget.IsValid()) return;
+		WeakWidget->OnAttributeChange(
+			AttributeBar,
+			WeakThis->RpcGasAttributeSet.Get()
+		);
+	});
+	AttributeDelegateHandles.Add({Attribute,Handle});
+}
+
+void URpcGas_WidgetComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+	if (!RpcGasAbilityComponent.IsValid()) return;
+	for (const FAttributeDelegateBinding& Binding : AttributeDelegateHandles)
+	{
+		RpcGasAbilityComponent
+		->GetGameplayAttributeValueChangeDelegate(Binding.Attribute)
+		.Remove(Binding.Handle);
+	}
+	AttributeDelegateHandles.Empty();
+}
+
 
 
 

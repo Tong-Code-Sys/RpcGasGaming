@@ -20,7 +20,7 @@ void UANS_OpenCloseComboWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UA
 	URpcGasAbilityComponent* ASC=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
 	if (ASC)
 	{
-		//ASC->AddLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
+		ASC->AddLooseGameplayTag(GasRpcTags::GasRpcStateTags::State_Combat_ComboWindow);
 	}
 }
 
@@ -34,9 +34,9 @@ void UANS_OpenCloseComboWindow::NotifyEnd(USkeletalMeshComponent* MeshComp, UAni
 	URpcGasAbilityComponent* ASC=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
 	if (ASC)
 	{
-		/*if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow))
+		if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcStateTags::State_Combat_ComboWindow))
 		{
-			//ASC->RemoveLooseGameplayTag(GasRpcTags::GasRpcAbilities::Ability_ComboAttack_ComboWindow);
-		}*/
+			ASC->RemoveLooseGameplayTag(GasRpcTags::GasRpcStateTags::State_Combat_ComboWindow);
+		}
 	}
 }

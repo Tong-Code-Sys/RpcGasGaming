@@ -8,6 +8,8 @@
 #include "RpcGas_WidgetComponent.generated.h"
 
 
+//事件驱动UI,GAS Delegate,UI桥接层,ASC延迟初始化,弱引用意识
+
 class URpcGas_AttributeBarWidget;
 struct FStatusBarAttributes;
 class UAttributeSet;
@@ -15,50 +17,73 @@ class URpcGasAttributeSet;
 class URpcGasAbilityComponent;
 class ACreatureBase;
 
+
+
+// GameplayAttribute Delegate 绑定记录;用于在EndPlay时正确找到对应Delegate并解绑
+USTRUCT()
+struct FAttributeDelegateBinding
+{
+	GENERATED_BODY()
+	// Delegate 所属 Attribute
+	FGameplayAttribute Attribute;
+	// Delegate 注册后返回的句柄
+	FDelegateHandle Handle;
+};
+
+
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class RPCGASGAMING_API URpcGas_WidgetComponent : public UWidgetComponent
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this component's properties
+	// WidgetComponent默认配置
 	URpcGas_WidgetComponent();
 	
 protected:
-	// Called when the game starts
+	// Actor 生命周期开始时初始化 UI 与 ASC 绑定
 	virtual void BeginPlay() override;
-	//单个需要绑定的属性
+	// 单值型 Attribute 绑定（例如 Level / EXP / AttackPower）// 预留给文本、数字类 UI 使用
 	UPROPERTY(EditAnywhere)
 	TArray<FGameplayAttribute> SingleBindAttribute;
-	//进度条类属性，在蓝图编辑器中可以选择属性来绑定UI
+	// 进度条类 Attribute 绑定配置// 在蓝图中指定 Current / Max / Regen 对应关系
 	UPROPERTY(EditAnywhere)
 	TArray<FStatusBarAttributes> AttributesProgressBars;
 
 public:
+	// WidgetComponent自身渲染依赖 Tick// Gameplay不在Tick中更新 UI（事件驱动）
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 	
 private:
-	//绑定Widget的Pawn
+	// Widget 所属Creature,不持有生命周期，仅作为访问入口
 	TWeakObjectPtr <ACreatureBase> CreatureBase;
-	//Pawn上的ASC
+	// Creature 上的 ASC,用于监听 GameplayAttribute 变化
 	TWeakObjectPtr <URpcGasAbilityComponent> RpcGasAbilityComponent;
-	//Pawn上的Attribute
+	// Creature 上的 AttributeSet,用于读取当前 Attribute 数据
 	TWeakObjectPtr <URpcGasAttributeSet> RpcGasAttributeSet;
 	
 	
-	//初始化弱指针Pawn、ASC、Attribute(不影响生命周期)
+	// 初始化ASC / AttributeSet / Creature 引用；因为BeginPlay后可能存在ASC延迟初始化
 	void InitAbilitySystemData();
-	//返回是否绑定的Pawn、ASC、Attribute初始化成功
-	bool IsAscInitialized() const;
-	//绑定的Pawn、ASC、Attribute初始化没成功时绑定的函数
+	// ASC 与 AttributeSet 是否已经可用
+	bool IsAbilitySystemReady() const;
+	// ASC初始化完成后的回调；处理 Pawn延迟创建ASC的情况
 	UFUNCTION()
 	void OnAscInitialized(UAbilitySystemComponent* ASC,UAttributeSet* AS);
-	//确定AttributeSet是否成功赋予初始属性
+	// 等待 Attribute初始属性的GameplayEffect生效；确保UI第一次读取时数据有效
 	UFUNCTION()
 	void InitializeAttributeDelegate();
-	//当AttributeSet是否成功赋予初始属性
+	// 为UI建立GameplayAttribute监听；将ASC Delegate与Widget进行桥接
 	UFUNCTION()
 	void BindToAttributeChanges();
-	void BindWidgetToAttributeBarChanges(URpcGas_AttributeBarWidget* AttributeBarWidget,const FStatusBarAttributes& AttributeBar) const;
+	// 绑定单个进度条Widget的属性更新
+	void BindWidgetToAttributeBarChanges(URpcGas_AttributeBarWidget* AttributeBarWidget,const FStatusBarAttributes& AttributeBar);
+	// 注册 GameplayAttribute 变化 Delegate;Attribute 改变时自动刷新对应 UI
+	void BindAttributeDelegate(const FGameplayAttribute& Attribute,TWeakObjectPtr<URpcGas_AttributeBarWidget> WeakWidget,const FStatusBarAttributes& AttributeBar);
+	// WidgetComponent生命周期结束时清理Delegate;防止ASC回调悬空对象
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	// 所有Attribute Delegate的句柄缓存,用于EndPlay时统一解绑
+	TArray<FAttributeDelegateBinding>AttributeDelegateHandles;
 };

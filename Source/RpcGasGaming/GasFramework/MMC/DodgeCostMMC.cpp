@@ -2,17 +2,18 @@
 
 
 #include "DodgeCostMMC.h"
-#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
-#include "RpcGasGaming/RpcGasBfl/RpcGasFunctionLibrary.h"
 
+#include "RpcGasGaming/GasCore/Helpers/RpcGasHelpers.h"
+#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
 
 UDodgeCostMMC::UDodgeCostMMC()
 {
 	// 定义要捕获的"敏捷"属性
-	MMC_CAPTURE_ATTRIBUTE(URpcGasAttributeSet,Agility,Source,false)
+	MMC_ADD_CAPTURE(URpcGasAttributeSet,Agility,Source,false)
 	// 定义要捕获的"等级"属性
-	MMC_CAPTURE_ATTRIBUTE(URpcGasAttributeSet,CreatureLevel,Source,false)
+	MMC_ADD_CAPTURE(URpcGasAttributeSet,CreatureLevel,Source,false)
 }
 
 float UDodgeCostMMC::CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const
@@ -37,6 +38,6 @@ float UDodgeCostMMC::CalculateBaseMagnitude_Implementation(const FGameplayEffect
 			GetCapturedAttributeMagnitude(CaptureDef, Spec, EvalParams, CreatureLevel);
 		}
 	}
-	float FinalCost = URpcGasFunctionLibrary::CalculateDodgeCost(CreatureLevel,Agility);
+	float FinalCost = URpcGasFormulaLibrary::CalculateDodgeCost(CreatureLevel,Agility);
 	return -FinalCost;
 }

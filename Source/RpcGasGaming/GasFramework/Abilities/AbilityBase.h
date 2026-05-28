@@ -4,14 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
+#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "AbilityBase.generated.h"
 
 /**
  * 
  */
 
-
-enum class ECalculateDirection : uint8;
 class UAbilityTask_WaitGameplayEvent;
 
 //通过 AddLooseGameplayTag 添加的标签“不会被复制”（are not replicated），需要开发者自己确保在服务器和客户端正确添加。
@@ -46,26 +45,6 @@ public:
 		const FGameplayAbilityActivationInfo ActivationInfo, 
 		bool bReplicateCancelAbility) override;
 protected:
-	
 	//计算方向
 	ECalculateDirection CalculateDirection(const FVector& StartLocation,const FVector& EndLocation,const FRotator& StartRotation);
-	
-	//*****************************//
-	//技能蒙太奇
-	UPROPERTY(EditAnywhere)
-	TObjectPtr<UAnimMontage> AbilityMontage;
-	//播放蒙太奇函数
-	virtual void PlayMontageAndBind(UAnimMontage* MontageToPlay,FName SectionName,float Rate);
-	//蒙太奇回调函数
-	UFUNCTION()
-	virtual void OnMontageCompleted(){};
-	UFUNCTION()
-	virtual void OnMontageCancelled(){};
-	UFUNCTION()
-	virtual void OnMontageBlendedIn(){};
-	UFUNCTION()
-	virtual void OnMontageBlendedOut(){};
-	UFUNCTION()
-	virtual void OnMontageInterrupted(){};
-	//*****************************//
 };

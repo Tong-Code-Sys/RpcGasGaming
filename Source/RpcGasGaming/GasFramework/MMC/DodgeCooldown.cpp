@@ -3,14 +3,15 @@
 
 #include "DodgeCooldown.h"
 #include "AbilitySystemGlobals.h"
+#include "RpcGasGaming/GasCore/Helpers/RpcGasHelpers.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
-#include "RpcGasGaming/RpcGasBfl/RpcGasFunctionLibrary.h"
+#include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
 UDodgeCooldown::UDodgeCooldown()
 {
 	// 定义要捕获的"等级"属性
-	MMC_CAPTURE_ATTRIBUTE(URpcGasAttributeSet,CreatureLevel,Source,false)
+	MMC_ADD_CAPTURE(URpcGasAttributeSet,CreatureLevel,Source,false)
 }
 
 float UDodgeCooldown::CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const
@@ -27,7 +28,7 @@ float UDodgeCooldown::CalculateBaseMagnitude_Implementation(const FGameplayEffec
 			GetCapturedAttributeMagnitude(CaptureDef, Spec, EvalParams, CreatureLevel);
 		}
 	}
-	float CD = URpcGasFunctionLibrary::CalculateDodgeCD(CreatureLevel);
+	float CD = URpcGasFormulaLibrary::CalculateDodgeCD(CreatureLevel);
 	// 1. 获取Source（施法者）的Actor
 	UAbilitySystemComponent* SourceASC = Spec.GetContext().GetInstigatorAbilitySystemComponent();
 	// 2. 检查获取到的ASC是否有效

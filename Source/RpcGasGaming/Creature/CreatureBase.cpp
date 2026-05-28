@@ -2,7 +2,7 @@
 
 #include "CreatureBase.h"
 #include "AbilitySystemComponent.h"
-#include "RpcGasGaming/Combat/CombatInformation.h"
+#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
@@ -34,7 +34,6 @@ void ACreatureBase::ApplyDefaultPassiveEffects()
 	if (!ASC) return;
 	URpcGasAttributeSet* RpcGasAttributeSet = Cast<URpcGasAttributeSet>(GetAttributeSet());
 	if (!IsValid(RpcGasAttributeSet)) return;
-	UE_LOG(LogTemp,Error,TEXT("HasAttribute"))
 	//创建一个"效果上下文"，记录"谁发起了这个 GE"。
 	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
 	for (auto Effect : DefaultPassiveEffects)

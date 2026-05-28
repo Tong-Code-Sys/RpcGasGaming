@@ -7,6 +7,17 @@
 #include "Components/SizeBox.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 
+
+void URpcGas_AttributeBarWidget::NativePreConstruct()
+{
+    Super::NativePreConstruct();
+    ProgressBarSizeBox->SetWidthOverride(ProgressBarSizeBoxWidth);
+    ProgressBarSizeBox->SetHeightOverride(ProgressBarSizeBoxHeight);
+    ProgressBar_Background->SetWidgetStyle(BackgroundBarStyle);
+    ProgressBar_Buffer->SetWidgetStyle(BufferBarStyle);
+    ProgressBar_Current->SetWidgetStyle(CurrentBarStyle);
+}
+
 bool URpcGas_AttributeBarWidget::StatusBarMatches(const FStatusBarAttributes& BarValue) const
 {
 	return BarValue==AttributeBarType;
@@ -14,97 +25,70 @@ bool URpcGas_AttributeBarWidget::StatusBarMatches(const FStatusBarAttributes& Ba
 
 void URpcGas_AttributeBarWidget::OnAttributeChange(const FStatusBarAttributes& AttributeBarValue,const URpcGasAttributeSet* AttributeSet)
 {
-    if (!AttributeSet)
-    {
-        return;
-    }
+    if (!AttributeSet) return;
     // 读取属性
 	const float CurrentAttributeValue = AttributeBarValue.CurrentAttribute.GetNumericValue(AttributeSet);
 	const float MaxAttributeValue = AttributeBarValue.MaxAttribute.GetNumericValue(AttributeSet);
 	const float RegenAttributeValue = AttributeBarValue.RegenAttribute.GetNumericValue(AttributeSet);
-	CurrentTargetPercent = (MaxAttributeValue > KINDA_SMALL_NUMBER) ? CurrentAttributeValue / MaxAttributeValue : 0.0f;
-	CurrentTargetPercent = FMath::Clamp(CurrentTargetPercent, 0.0f, 1.0f);
-	float CurrentPercent = ProgressBar_Current->GetPercent();
-    float BufferPercent = ProgressBar_Buffer->GetPercent();
-    // === Current 条：立即降，缓动升 ===
-    if (CurrentTargetPercent <= CurrentPercent)
+	CurrentTargetPercent = MaxAttributeValue > KINDA_SMALL_NUMBER ? FMath::Clamp(CurrentAttributeValue / MaxAttributeValue, 0.0f, 1.0f) : 0.0f;
+    // Current 条：掉血立即降，回血缓动升
+    if (CurrentTargetPercent <= ProgressBar_Current->GetPercent())
     {
-        // 掉血：清理上升计时器，立即更新
-        if (GetWorld()->GetTimerManager().IsTimerActive(CurrentTimerHandle))
-        {
-            GetWorld()->GetTimerManager().ClearTimer(CurrentTimerHandle);
-        }
-        ProgressBar_Current->SetPercent(CurrentTargetPercent);
+        UpdateBarImmediate(ProgressBar_Current, CurrentTargetPercent, CurrentTimerHandle);
     }
-    else
+    else if (!GetWorld()->GetTimerManager().IsTimerActive(CurrentTimerHandle))
     {
-        // 回血：仅在计时器未激活时才创建新的
-        if (!GetWorld()->GetTimerManager().IsTimerActive(CurrentTimerHandle))
-        {
-            GetWorld()->GetTimerManager().SetTimer(
-                CurrentTimerHandle,
-                [this]()
-                {
-                    float CurrentPct = ProgressBar_Current->GetPercent();
-                    // 目标可能已变化，重新获取
-                    if (CurrentTargetPercent - CurrentPct <= BufferLerpSpeed)
-                    {
-                        ProgressBar_Current->SetPercent(CurrentTargetPercent);
-                        GetWorld()->GetTimerManager().ClearTimer(CurrentTimerHandle);
-                    }
-                    else
-                    {
-                        ProgressBar_Current->SetPercent(CurrentPct + BufferLerpSpeed);
-                    }
-                },
-                0.016f, true, 0.f
-            );
-        }
+        GetWorld()->GetTimerManager().SetTimer(CurrentTimerHandle, this, &URpcGas_AttributeBarWidget::CurrentBarLerp, 0.016f, true);
     }
-    // === Buffer 条：立即升，缓动降 ===
+
+    // Buffer 条：回血立即升，掉血缓动降
     if (ProgressBar_Buffer->GetPercent() <= ProgressBar_Current->GetPercent())
     {
-        // 回血或不变：清理下降计时器，立即更新
-        if (GetWorld()->GetTimerManager().IsTimerActive(BufferTimerHandle))
-        {
-            GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
-        }
-        ProgressBar_Buffer->SetPercent(ProgressBar_Current->GetPercent());
+        UpdateBarImmediate(ProgressBar_Buffer, ProgressBar_Current->GetPercent(), BufferTimerHandle);
+    }
+    else if (!GetWorld()->GetTimerManager().IsTimerActive(BufferTimerHandle))
+    {
+        GetWorld()->GetTimerManager().SetTimer(BufferTimerHandle, this, &URpcGas_AttributeBarWidget::BufferBarLerp, 0.016f, true);
+    }
+}
+
+void URpcGas_AttributeBarWidget::UpdateBarImmediate(UProgressBar* Bar, float TargetPercent, FTimerHandle& TimerHandle)
+{
+    if (GetWorld()->GetTimerManager().IsTimerActive(TimerHandle))
+    {
+        GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
+    }
+    Bar->SetPercent(TargetPercent);
+}
+
+void URpcGas_AttributeBarWidget::CurrentBarLerp()
+{
+    float Current = ProgressBar_Current->GetPercent();
+    if (CurrentTargetPercent - Current <= ChangingLerpSpeed)
+    {
+        ProgressBar_Current->SetPercent(CurrentTargetPercent);
+        GetWorld()->GetTimerManager().ClearTimer(CurrentTimerHandle);
     }
     else
     {
-        // 掉血：仅在计时器未激活时才创建新的
-        if (!GetWorld()->GetTimerManager().IsTimerActive(BufferTimerHandle))
-        {
-            GetWorld()->GetTimerManager().SetTimer(
-                BufferTimerHandle,
-                [this]()
-                {
-                    float BufferPct = ProgressBar_Buffer->GetPercent();
-                    
-                    if (BufferPct - CurrentTargetPercent <= BufferLerpSpeed)
-                    {
-                        ProgressBar_Buffer->SetPercent(CurrentTargetPercent);
-                        GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
-                    }
-                    else
-                    {
-                        ProgressBar_Buffer->SetPercent(BufferPct - BufferLerpSpeed);
-                    }
-                },
-                0.016f, true, 0.f
-            );
-        }
+        ProgressBar_Current->SetPercent(Current + ChangingLerpSpeed);
+    }
+}
+
+void URpcGas_AttributeBarWidget::BufferBarLerp()
+{
+    float Current = ProgressBar_Buffer->GetPercent();
+    if (Current - CurrentTargetPercent <= ChangingLerpSpeed)
+    {
+        ProgressBar_Buffer->SetPercent(CurrentTargetPercent);
+        GetWorld()->GetTimerManager().ClearTimer(BufferTimerHandle);
+    }
+    else
+    {
+        ProgressBar_Buffer->SetPercent(Current - ChangingLerpSpeed);
     }
 }
 
 
-void URpcGas_AttributeBarWidget::NativePreConstruct()
-{
-	Super::NativePreConstruct();
-	ProgressBarSizeBox->SetWidthOverride(ProgressBarSizeBoxWidth);
-	ProgressBarSizeBox->SetHeightOverride(ProgressBarSizeBoxHeight);
-	ProgressBar_Background->SetWidgetStyle(BackgroundBarStyle);
-	ProgressBar_Buffer->SetWidgetStyle(BufferBarStyle);
-	ProgressBar_Current->SetWidgetStyle(CurrentBarStyle);
-}
+
+

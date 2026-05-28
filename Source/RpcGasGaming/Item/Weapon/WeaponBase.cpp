@@ -42,7 +42,7 @@ void AWeaponBase::OnWeaponCollisionBeginOverlap(UPrimitiveComponent* OverlappedC
 	if (!OtherActor->GetComponentByClass(URpcGasAbilityComponent::StaticClass()))return;
 	FGameplayEventData PayLoad;
 	PayLoad.Instigator = GetOwner();
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OtherActor,GasRpcTags::Events::Enemy::Event_Enemy_HitReact,PayLoad);
+	//UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OtherActor,GasRpcTags::Events::Enemy::Event_Enemy_HitReact,PayLoad);
 }
 
 // Called every frame
