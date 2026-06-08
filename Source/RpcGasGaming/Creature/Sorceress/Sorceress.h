@@ -64,7 +64,6 @@ protected:
 	FKey GetCustomKey(FName KeyEventName);
 	UInputAction* GetInputAction(FName KeyEventName);
 	void SetUpPlayerInputData(); 
-	void RightClick();
 	void Move(const FInputActionValue& InputActionValue);
 	void AddAxisActionImc(FName KeyEventName,EAxis::Type Axis,bool Negate);
 	virtual void LeftClick() override;

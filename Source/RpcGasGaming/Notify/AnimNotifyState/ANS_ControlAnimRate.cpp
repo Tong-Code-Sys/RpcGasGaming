@@ -1,10 +1,10 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "ANS_ChangeAnimRate.h"
+#include "ANS_ControlAnimRate.h"
 
-void UANS_ChangeAnimRate::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
-                                      float TotalDuration, const FAnimNotifyEventReference& EventReference)
+void UANS_ControlAnimRate::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+                                       float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
 	if (UAnimInstance* AnimInstance = MeshComp->GetAnimInstance())
@@ -16,7 +16,7 @@ void UANS_ChangeAnimRate::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSeq
 	}
 }
 
-void UANS_ChangeAnimRate::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+void UANS_ControlAnimRate::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                                    const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyEnd(MeshComp, Animation, EventReference);

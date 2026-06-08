@@ -1,12 +1,12 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "ANS_EnableWeaponCollision.h"
+#include "ANS_WeaponCollision.h"
 #include "Components/CapsuleComponent.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
-void UANS_EnableWeaponCollision::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+void UANS_WeaponCollision::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                                              float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
@@ -24,7 +24,7 @@ void UANS_EnableWeaponCollision::NotifyBegin(USkeletalMeshComponent* MeshComp, U
 	}
 }
 
-void UANS_EnableWeaponCollision::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+void UANS_WeaponCollision::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                                            const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyEnd(MeshComp, Animation, EventReference);

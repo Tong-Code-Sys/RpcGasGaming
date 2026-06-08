@@ -17,7 +17,10 @@ ATribesman::ATribesman()
 	PrimaryActorTick.bCanEverTick = true;
 	TribesmanAsc=CreateDefaultSubobject<URpcGasAbilityComponent>(TEXT("TribesmanAsc"));
 	TribesmanAsc->SetIsReplicated(true);
-	TribesmanAsc->SetReplicationMode(EGameplayEffectReplicationMode::Minimal);
+	//Minimal,    // 只同步必要的属性变化到客户端，用于减少带宽。GE 会在客户端生成但只有必要属性同步。
+	//Mixed,      // 混合模式，重要属性同步，其他属性客户端可预测。
+    //Full        // 全量同步，GE 的所有属性变化都会复制到客户端。带宽消耗最大，但完全保证服务器和客户端一致。
+	TribesmanAsc->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	AttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>(TEXT("RpcGasAttributeSet"));
 	CreatureName="Tribesman";
 }

@@ -1,20 +1,20 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "DodgeCooldown.h"
+#include "DodgeCooldownMMC.h"
 #include "AbilitySystemGlobals.h"
 #include "RpcGasGaming/GasCore/Helpers/RpcGasHelpers.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 #include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
-UDodgeCooldown::UDodgeCooldown()
+UDodgeCooldownMMC::UDodgeCooldownMMC()
 {
 	// 定义要捕获的"等级"属性
 	MMC_ADD_CAPTURE(URpcGasAttributeSet,CreatureLevel,Source,false)
 }
 
-float UDodgeCooldown::CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const
+float UDodgeCooldownMMC::CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const
 {
 	// 存放取出的属性值
 	float CreatureLevel = 0.0f;

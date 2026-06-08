@@ -35,10 +35,10 @@ namespace GasRpcTags
 		// ================================// Movement// ================================
 		UE_DEFINE_GAMEPLAY_TAG(Ability_Movement_Dodge, "Ability.Movement.Dodge");
 		// ================================// Combat// ================================
-		UE_DEFINE_GAMEPLAY_TAG(Ability_Combat_LightAttack, "Ability.Combat.CommonAttack");
+		UE_DEFINE_GAMEPLAY_TAG(Ability_Combat_LightAttack, "Ability.Combat.LightAttack");
 	}
 	
-	namespace GasRpcCooldown
+	namespace GasRpcCooldownTags
 	{
 		// ================================// Movement// ================================
 		UE_DEFINE_GAMEPLAY_TAG(Cooldown_Movement_Dodge, "Cooldown.Movement.Dodge");;
@@ -47,5 +47,16 @@ namespace GasRpcTags
 	namespace GasRpcStateTags
 	{
 		UE_DEFINE_GAMEPLAY_TAG(State_Combat_ComboWindow, "State.Combat.ComboWindow");
+		UE_DEFINE_GAMEPLAY_TAG(State_Combat_Attacking, "State.Combat.Attacking");
+		UE_DEFINE_GAMEPLAY_TAG(State_Movement_Dodge, "State.Movement.Dodge");
+	}
+	namespace GasRpcEventTags
+	{
+		UE_DEFINE_GAMEPLAY_TAG(Event_Combat_ComboWindow_Begin, "Event.Combat.ComboWindow.Begin");
+		UE_DEFINE_GAMEPLAY_TAG(Event_Combat_ComboWindow_End, "Event.Combat.ComboWindow.End");
+	}
+	namespace GasRpcInputTags
+	{
+		UE_DEFINE_GAMEPLAY_TAG(Input_Combat_LightAttack, "Input.Combat.LightAttack");
 	}
 }

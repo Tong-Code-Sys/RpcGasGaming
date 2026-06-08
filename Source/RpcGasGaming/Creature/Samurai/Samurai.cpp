@@ -13,8 +13,9 @@
 #include "RpcGasGaming/RpcGasGaming.h"
 #include "RpcGasGaming/GamePlay/MainPlayerState.h"
 #include "RpcGasGaming/GamePlay/PlayerPC.h"
-#include "RpcGasGaming/GasFramework/Abilities/Samurai/SamuraiAttackCommon.h"
+#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/GasFramework/Components/ComboComponent.h"
 #include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 #include "RpcGasGaming/SaveGame/CustomKeySaveGame.h"
 #include "RpcGasGaming/UMG/Mainmenu/KeySettingWidget.h"
@@ -131,6 +132,7 @@ void ASamurai::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
 	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_CreatureLevel, Row->CreatureLevel);
 }
 
+
 UAttributeSet* ASamurai::GetAttributeSet() const
 {
 	AMainPlayerState* MainPlayerState=Cast<AMainPlayerState>(GetPlayerState());
@@ -233,9 +235,10 @@ void ASamurai::OnRep_PlayerState()
 //左键攻击逻辑
 void ASamurai::LeftClick()
 {
-	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcAbilitiesTags::Ability_Combat_LightAttack);
-	GetAbilitySystemComponent()->TryActivateAbilitiesByTag(TagContainer,true);
+	CreatureComboComponent->InputComboAttack();
 }
+
+
 //右键移动逻辑
 void ASamurai::RightClick()
 {

@@ -4,13 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
+#include "RpcGasGaming/Creature/CreatureBase.h"
 #include "AbilityBase.generated.h"
 
 /**
  * 
  */
 
+struct FAttributeDelegateBinding;
+class UAbilityTask_PlayMontageAndWait;
+class URpcGasAbilityComponent;
 class UAbilityTask_WaitGameplayEvent;
 
 //通过 AddLooseGameplayTag 添加的标签“不会被复制”（are not replicated），需要开发者自己确保在服务器和客户端正确添加。
@@ -19,6 +22,7 @@ UCLASS()
 class RPCGASGAMING_API UAbilityBase : public UGameplayAbility
 {
 	GENERATED_BODY()
+	
 public:
 	//在 ActivateAbility 之前调用,是引擎在真正激活技能前给你的一个预处理钩子
 	virtual void PreActivate
@@ -44,7 +48,60 @@ public:
 		const FGameplayAbilityActorInfo* ActorInfo, 
 		const FGameplayAbilityActivationInfo ActivationInfo, 
 		bool bReplicateCancelAbility) override;
+	
 protected:
-	//计算方向
-	ECalculateDirection CalculateDirection(const FVector& StartLocation,const FVector& EndLocation,const FRotator& StartRotation);
+	
+	virtual void OnAbilityStarted();
+	
+	// ===== Runtime入口 =====
+	// Ability Runtime 的实际执行入口。
+	// BaseAbility会在ActivateAbility中完成通用Runtime初始化后调用此函数。
+	// 子类应在这里实现具体玩法逻辑，而不是直接重写ActivateAbility。
+	virtual void ActivateAbilityFlow(){};
+	
+	virtual void OnAbilityEnded(){};
+	
+	//清理 Ability Runtime 中所有临时资源,在 EndAbility 或 CancelAbility 时调用，确保：
+	//* - 移除 Attribute Delegate
+    //* - 清理 Montage Task
+    //* - 清除计时器
+    //* - 重置 Runtime 状态
+    //*- 子类可重写以清理特定 Ability 的额外资源，但必须调用 Super。
+	virtual void CleanupAbilityRuntime();
+	
+	//超时没有结束技能机制，子类决定是否重写
+	FTimerHandle AbilityWatchdogTimer;
+	void StartAbilityWatchdog(float Duration);
+	UFUNCTION()
+	virtual void OnAbilityWatchdogTimeout();
+	
+	// ===== 常用Helper =====
+	ACreatureBase* GetCreature() const;
+	URpcGasAbilityComponent* GetRpcGasAbilitySystemComponent() const;
+	URpcGasAttributeSet* GetRpcGasAttributeSet() const;
+	
+	// ===== Montage =====
+	virtual bool PlayMontageAndBind(UAnimMontage* MontageToPlay,FName SectionName,float Rate);
+	UFUNCTION()
+	virtual void OnMontageCompleted(){};
+	UFUNCTION()
+	virtual void OnMontageCancelled(){};
+	UFUNCTION()
+	virtual void OnMontageBlendedIn(){};
+	UFUNCTION()
+	virtual void OnMontageBlendedOut(){};
+	UFUNCTION()
+	virtual void OnMontageInterrupted(){};
+
+	// ===== Runtime缓存 =====
+	TWeakObjectPtr<ACreatureBase> CachedCreature;
+	TWeakObjectPtr<URpcGasAbilityComponent> CachedAbilitySystemComponent;
+	TWeakObjectPtr<URpcGasAttributeSet> CachedAttributes;
+	TArray<FAttributeDelegateBinding>AttributeDelegateHandles;
+
+	// ===== Montage Task =====
+	UPROPERTY()
+	TObjectPtr<UAbilityTask_PlayMontageAndWait> MontageTask;
+	
+	
 };

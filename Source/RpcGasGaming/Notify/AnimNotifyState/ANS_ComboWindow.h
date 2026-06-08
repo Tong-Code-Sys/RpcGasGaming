@@ -3,16 +3,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayTagContainer.h"
 #include "Animation/AnimNotifies/AnimNotifyState.h"
-#include "ANS_OpenCloseComboWindow.generated.h"
+#include "ANS_ComboWindow.generated.h"
 
 class ACreatureBase;
 /**
  * 
  */
 UCLASS()
-class RPCGASGAMING_API UANS_OpenCloseComboWindow : public UAnimNotifyState
+class RPCGASGAMING_API UANS_ComboWindow : public UAnimNotifyState
 {
 	GENERATED_BODY()
 public:
@@ -22,7 +21,4 @@ public:
 
 	virtual void NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
 		const FAnimNotifyEventReference& EventReference) override;
-protected:
-	UPROPERTY()
-	ACreatureBase* CreatureBase;
 };

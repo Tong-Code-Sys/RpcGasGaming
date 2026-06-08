@@ -6,8 +6,8 @@
 #include "RpcGasGaming/Creature/CreatureBase.h"
 #include "Samurai.generated.h"
 
-class AWeaponBase;
 struct FInputActionValue;
+class AWeaponBase;
 class UInputAction;
 class UCustomKeySaveGame;
 class UInputMappingContext;
@@ -71,7 +71,7 @@ protected:
 	/*//设置输入轴修改
 	void AddAxisActionImc(FName KeyEventName,EAxis::Type Axis,bool Negate);*/
 	
-	
+
 public:
 	//调用时机：当 PlayerState 通过网络从服务器同步到客户端时调用。是客户端收到玩家状态时的通知。
 	//作用：这是客户端初始化 GAS 的最佳时机。此时客户端拿到了 PlayerState，可以开始同步 ASC 和属性。
@@ -82,7 +82,7 @@ public:
 	virtual void PossessedBy(AController* NewController) override;
 
 protected:
-	//左键调用事件
+	//左键键调用事件
 	virtual void LeftClick() override;
 	//右键调用事件
 	virtual void RightClick() override;

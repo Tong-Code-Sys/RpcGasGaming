@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimNotifies/AnimNotifyState.h"
-#include "ANS_ChangeAnimRate.generated.h"
+#include "ANS_ControlAnimRate.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class RPCGASGAMING_API UANS_ChangeAnimRate : public UAnimNotifyState
+class RPCGASGAMING_API UANS_ControlAnimRate : public UAnimNotifyState
 {
 	GENERATED_BODY()
 public:

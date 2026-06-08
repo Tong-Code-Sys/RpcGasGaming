@@ -4,6 +4,7 @@
 #include "AbilitySystemComponent.h"
 #include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/GasFramework/Components/ComboComponent.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 
 // Sets default values
@@ -12,8 +13,8 @@ ACreatureBase::ACreatureBase()
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 	MotionWarpingComponent=CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
+	CreatureComboComponent=CreateDefaultSubobject<UComboComponent>(TEXT("CreatureComboComponent"));
 }
-
 
 void ACreatureBase::GiveStartUpAbilities()
 {
@@ -31,7 +32,7 @@ void ACreatureBase::GiveStartUpAbilities()
 void ACreatureBase::ApplyDefaultPassiveEffects()
 {
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	if (!ASC) return;
+	if (!ASC)return;
 	URpcGasAttributeSet* RpcGasAttributeSet = Cast<URpcGasAttributeSet>(GetAttributeSet());
 	if (!IsValid(RpcGasAttributeSet)) return;
 	//创建一个"效果上下文"，记录"谁发起了这个 GE"。
@@ -54,41 +55,22 @@ void ACreatureBase::ApplyDefaultPassiveEffects()
 		RpcGasAttributeSet->bAttributesInitialized = true;
 		RpcGasAttributeSet->OnAttributesInitialized.Broadcast();
 	}
-	/*if (!IsValid(DefaultPassiveEffects))return;
-	// 1. 创建上下文：谁发起的初始化
-	FGameplayEffectContextHandle ContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
-	// 2. 用角色等级创建 GE 实例
-	if (!GetAttributeSet())return;
-	URpcGasAttributeSet* Attribute = Cast<URpcGasAttributeSet>(GetAttributeSet());
-	if (!IsValid(Attribute))return;
-	FGameplayEffectSpecHandle SpecHandle = GetAbilitySystemComponent()->MakeOutgoingSpec
-		(DefaultPassiveEffects,
-			Attribute->GetCreatureLevel(),
-			ContextHandle);
-	// 3. 子类填入各自的初始属性值
-	if (!SpecHandle.Data.IsValid()) return; 
-	ApplyAttributeDefaults(SpecHandle);
-	// 4.应用 - 注意：必须具有服务器权限才能执行（服务器或单机）
-	GetAbilitySystemComponent()->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
-	// 5. 将初始化bAttributesInitialized值改为真，同时判断后广播已经初始化
-	if (IsValid(GetAttributeSet()))
-	{
-		if (!Attribute->bAttributesInitialized)
-		{
-			Attribute->bAttributesInitialized=true;
-			Attribute->OnAttributesInitialized.Broadcast();
-		}
-	}*/
 }
-
 void ACreatureBase::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }
 void ACreatureBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+}
+UAbilitySystemComponent* ACreatureBase::GetAbilitySystemComponent() const
+{
+	return nullptr;
+}
+void ACreatureBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
 void ACreatureBase::SpawnWeapon()
 {
@@ -129,13 +111,4 @@ void ACreatureBase::SpawnWeapon()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("WeaponClass is not set!"));
 	}
-}
-
-UAbilitySystemComponent* ACreatureBase::GetAbilitySystemComponent() const
-{
-	return nullptr;
-}
-void ACreatureBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
 }

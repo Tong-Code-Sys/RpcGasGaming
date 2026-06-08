@@ -154,25 +154,6 @@ FUnderCursorHitResult* ASorceress::GetHitResultUnderCursor()
 	return &CachedCursorHit;
 }
 
-
-void ASorceress::RightClick()
-{
-	GetHitResultUnderCursor();
-	if (!(CachedCursorHit.bHit&&CachedCursorHit.HitResult.bBlockingHit))
-	{
-		//提示无法到达
-		return;
-	}
-	FVector TargetLocation = CachedCursorHit.HitResult.Location;
-	FVector SelfLocation = GetActorLocation();
-	TargetLocation.Z=SelfLocation.Z;
-	FVector Direction = TargetLocation-SelfLocation;
-	if (Direction.SizeSquared()>10000)
-	{
-		AddMovementInput(Direction.GetSafeNormal(), 1.0f);
-	}
-}
-
 void ASorceress::Move(const FInputActionValue& InputActionValue)
 {
 	FVector2D Value = InputActionValue.Get<FVector2D>();

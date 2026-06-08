@@ -55,7 +55,7 @@ namespace GasRpcTags
 		// ================================// Combat// ================================
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Combat_LightAttack);
 	}
-	namespace GasRpcCooldown
+	namespace GasRpcCooldownTags
 	{
 		// ================================// Movement// ================================
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Movement_Dodge);
@@ -63,5 +63,16 @@ namespace GasRpcTags
 	namespace GasRpcStateTags
 	{
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Combat_ComboWindow);
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Combat_Attacking);
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Movement_Dodge);
+	}
+	namespace GasRpcEventTags
+	{
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_ComboWindow_Begin);
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_ComboWindow_End);
+	}
+	namespace GasRpcInputTags
+	{
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Input_Combat_LightAttack);
 	}
 }

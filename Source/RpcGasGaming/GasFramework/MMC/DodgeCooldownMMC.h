@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "GameplayModMagnitudeCalculation.h"
-#include "DodgeCooldown.generated.h"
+#include "DodgeCooldownMMC.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class RPCGASGAMING_API UDodgeCooldown : public UGameplayModMagnitudeCalculation
+class RPCGASGAMING_API UDodgeCooldownMMC : public UGameplayModMagnitudeCalculation
 {
 	GENERATED_BODY()
 protected:
-	UDodgeCooldown();
+	UDodgeCooldownMMC();
 	virtual float CalculateBaseMagnitude_Implementation(const FGameplayEffectSpec& Spec) const override;
 };
