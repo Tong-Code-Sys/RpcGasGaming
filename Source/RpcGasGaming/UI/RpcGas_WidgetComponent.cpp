@@ -53,6 +53,10 @@ void URpcGas_WidgetComponent::InitAbilitySystemData()
 	if (!CreatureBase.IsValid()) return;
 	RpcGasAttributeSet = Cast<URpcGasAttributeSet>(CreatureBase->GetAttributeSet());
 	RpcGasAbilityComponent=Cast<URpcGasAbilityComponent>(CreatureBase->GetAbilitySystemComponent());
+	if (IsAbilitySystemReady())
+	{
+		CreatureBase->OnDeathForUI.AddUObject(this,&URpcGas_WidgetComponent::HandleDeathWidget);
+	}
 }
 
 bool URpcGas_WidgetComponent::IsAbilitySystemReady() const
@@ -66,6 +70,8 @@ void URpcGas_WidgetComponent::OnAscInitialized(UAbilitySystemComponent* ASC, UAt
 	RpcGasAttributeSet = Cast<URpcGasAttributeSet>(AS);
 	RpcGasAbilityComponent=Cast<URpcGasAbilityComponent>(ASC);
 	if (!IsAbilitySystemReady())return;
+	RpcGasAttributeSet->OnAttributesInitialized.AddDynamic(this,&ThisClass::BindToAttributeChanges);
+	CreatureBase->OnDeathForUI.AddUObject(this,&URpcGas_WidgetComponent::HandleDeathWidget);
 	InitializeAttributeDelegate();
 }
 
@@ -147,6 +153,13 @@ void URpcGas_WidgetComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	AttributeDelegateHandles.Empty();
 }
+
+void URpcGas_WidgetComponent::HandleDeathWidget()
+{
+	SetVisibility(false);
+}
+
+
 
 
 

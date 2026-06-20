@@ -35,9 +35,9 @@ void ATribesman::BeginPlay()
 	{
 		GiveStartUpAbilities();
 		ApplyDefaultPassiveEffects();
-		UE_LOG(LogTemp,Error,TEXT("Tribesman BeginPlay InitAbilityActorInfo"));
 	}
-	SpawnWeapon();
+	if (!ArmamentComponent) return;
+	ArmamentComponent->SpawnDefaultWeapon();
 	//广播ASC已经初始化完成
 	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
 }

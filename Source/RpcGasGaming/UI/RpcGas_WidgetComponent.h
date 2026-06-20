@@ -10,6 +10,7 @@
 
 //事件驱动UI,GAS Delegate,UI桥接层,ASC延迟初始化,弱引用意识
 
+enum class ECalculateDirection : uint8;
 class URpcGas_AttributeBarWidget;
 struct FStatusBarAttributes;
 class UAttributeSet;
@@ -86,4 +87,6 @@ private:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	// 所有Attribute Delegate的句柄缓存,用于EndPlay时统一解绑
 	TArray<FAttributeDelegateBinding>AttributeDelegateHandles;
+public:
+	void HandleDeathWidget();
 };

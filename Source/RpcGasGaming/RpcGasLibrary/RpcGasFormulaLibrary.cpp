@@ -43,3 +43,9 @@ float URpcGasFormulaLibrary::CalculateComboAttackCost(float Strength)
 	float Cost = FMath::Max(10.f - Strength * 0.1f, 1.0f);
 	return Cost;
 }
+
+float URpcGasFormulaLibrary::CalculateComboAttackDamage(float Strength, float Agility)
+{
+	float Damage = 10 + FMath::Max(Strength, Agility);
+	return Damage;
+}

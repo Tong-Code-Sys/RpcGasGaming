@@ -6,7 +6,14 @@
 #include "GameFramework/Actor.h"
 #include "WeaponBase.generated.h"
 
+class AWeaponBase;
 class UCapsuleComponent;
+
+DECLARE_MULTICAST_DELEGATE_TwoParams(
+	FOnWeaponHitDetectedSignature,
+	AWeaponBase* Weapon,
+	AActor* HitActor
+);
 
 UCLASS()
 class RPCGASGAMING_API AWeaponBase : public AActor
@@ -20,6 +27,9 @@ public:
 	USkeletalMeshComponent* WeaponSkeletalMesh;
 	UPROPERTY(EditAnywhere)
 	UCapsuleComponent* CollisionCapsule;
+	void SetWeaponHitDetectionEnabled(bool bEnabled);
+	//广播攻击检测
+	FOnWeaponHitDetectedSignature OnWeaponHitDetected;
 
 protected:
 	// Called when the game starts or when spawned
@@ -31,8 +41,4 @@ protected:
 							   int32 OtherBodyIndex, 
 							   bool bFromSweep, 
 							   const FHitResult& SweepResult);
-
-public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
 };

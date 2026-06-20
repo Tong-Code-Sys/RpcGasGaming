@@ -6,8 +6,12 @@
 #include "AbilitySystemInterface.h"
 #include "MotionWarpingComponent.h"
 #include "GameFramework/Character.h"
+#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
+#include "RpcGasGaming/GasFramework/Components/ArmamentComponent.h"
 #include "CreatureBase.generated.h"
 
+enum class ECalculateDirection : uint8;
+class UArmamentComponent;
 class UComboComponent;
 struct FGameplayEffectSpecHandle;
 struct FGameplayTag;
@@ -19,6 +23,8 @@ class UGameplayAbility;
 
 //广播ASC和AS已经初始化完毕
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAscAsInitialize,UAbilitySystemComponent*,ASC,UAttributeSet*,AS);
+//通知UI单位已经死亡
+DECLARE_MULTICAST_DELEGATE(FOnDeathForUISignature);
 
 UCLASS()
 class RPCGASGAMING_API ACreatureBase : public ACharacter,public IAbilitySystemInterface
@@ -32,6 +38,8 @@ public:
 	//广播ASC和AS已经初始化完毕
 	UPROPERTY(BlueprintAssignable)
 	FAscAsInitialize OnAscInitialize;
+	//广播自己的UI单位死亡
+	FOnDeathForUISignature OnDeathForUI;
 
 protected:
 	virtual void BeginPlay() override;
@@ -42,6 +50,8 @@ protected:
 public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	FName GetCreatureName() const {return CreatureName;}
+	ECalculateDirection GetLastHitDirection() const{return LastHitDirection;}
 	
 protected:
 	//*************GAS 核心:*************//
@@ -68,9 +78,17 @@ protected:
 	//单位名称
 	UPROPERTY(EditAnywhere, Category = "GAS|CreatureName")
 	FName CreatureName;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GAS|Weapon")
-	TObjectPtr<AWeaponBase> UsingWeapon;
-	virtual void SpawnWeapon();
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
+	//受击方向
+	UPROPERTY()
+	ECalculateDirection LastHitDirection = ECalculateDirection::Forward;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UGameplayEffect>DeathStateEffect;
+	virtual void HandleDeath(float Damage,ECalculateDirection HitDirection,AActor* InstigatorActor);
+	virtual void HandleDamageTaken(float Damage,ECalculateDirection HitDirection,AActor* InstigatorActor);
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_StartDeathRagdoll(FVector_NetQuantizeNormal ImpulseDirection,float ImpulseStrength);
+	
 	
 	// 动作扭曲组件:
 	UPROPERTY(BlueprintReadOnly, Category = "GAS|MotionWarping")
@@ -78,9 +96,13 @@ protected:
 	// 攻击连招组件
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="GAS|Component")
 	TObjectPtr<UComboComponent> CreatureComboComponent;
+	// 战斗组件
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="GAS|Component")
+	TObjectPtr<UArmamentComponent> ArmamentComponent;
 
 public:
-	AWeaponBase* GetCreatureWeapon() const {return UsingWeapon;}
+	AWeaponBase* GetCreatureWeapon() const {return ArmamentComponent->GetEquippedWeapon();}
 	UMotionWarpingComponent* GetMotionWarpingComponent() const {return MotionWarpingComponent;}
 	UComboComponent* GetCreatureComboComponent() const {return CreatureComboComponent;}
+	UArmamentComponent* GetCreatureCombatReactionComponent() const {return ArmamentComponent;}
 };

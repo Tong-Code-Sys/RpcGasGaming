@@ -50,7 +50,6 @@ void ASamurai::BeginPlay()
 {
 	Super::BeginPlay();
 	SetUpPlayerInputData();
-	SpawnWeapon();
 }
 	
 
@@ -217,6 +216,8 @@ void ASamurai::PossessedBy(AController* NewController)
 	ApplyDefaultPassiveEffects();
 	//赋予初始技能
 	GiveStartUpAbilities();
+	//生成默认武器
+	ArmamentComponent->SpawnDefaultWeapon();
 }
 
 void ASamurai::OnRep_PlayerState()

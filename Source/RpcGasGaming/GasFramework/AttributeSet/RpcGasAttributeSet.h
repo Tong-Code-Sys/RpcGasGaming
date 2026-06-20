@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "AbilitySystemComponent.h"
 #include "AttributeSet.h"
+#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasAttributeSet.generated.h"
 
 #define ATTRIBUTE_ACCESSORS_BASIC(ClassName, PropertyName) \
@@ -15,7 +16,24 @@
 
 
 
+
+//属性集初始化
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FAttributesInitialized);
+//死亡广播
+DECLARE_MULTICAST_DELEGATE_ThreeParams(
+	FOnDeathSignature,
+	float,                 // Damage
+	ECalculateDirection,   // HitDirection
+	AActor*                // InstigatorActor
+);                
+//收击广播
+DECLARE_MULTICAST_DELEGATE_ThreeParams(
+	FOnDamageTakenSignature,
+	float,                 // Damage
+	ECalculateDirection,   // HitDirection
+	AActor*                // InstigatorActor
+);
+
 /**
  * 
  */
@@ -27,7 +45,10 @@ public:
 	//广播初始化属性已经初始化完成
 	UPROPERTY(BlueprintAssignable)
 	FAttributesInitialized OnAttributesInitialized;
-	
+	//广播受到伤害
+	FOnDamageTakenSignature OnDamageTaken;
+	//广播死亡
+	FOnDeathSignature OnDeath;
 	// 属性定义
 	// ==========================================
 	// - BlueprintReadOnly：蓝图只读，防止直接修改，必须通过GAS的GE来改

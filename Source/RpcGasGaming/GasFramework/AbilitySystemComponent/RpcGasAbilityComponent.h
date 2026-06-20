@@ -29,4 +29,5 @@ private:
 public:
 	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;
 	virtual void OnRep_ActivateAbilities() override;
+	virtual FGameplayEffectContextHandle MakeEffectContext() const override;
 };

@@ -4,6 +4,7 @@
 #include "RpcGasAbilityComponent.h"
 
 #include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
 
 // Sets default values for this component's properties
@@ -65,4 +66,48 @@ void URpcGasAbilityComponent::OnRep_ActivateAbilities()
 		HandleAutoActiveAbility(AbilitySpec);
 	}
 }
+
+FGameplayEffectContextHandle URpcGasAbilityComponent::MakeEffectContext() const
+{
+	FGameplayEffectContextHandle BaseHandle = Super::MakeEffectContext();
+	FGameplayEffectContext* BaseCtx = BaseHandle.Get();
+
+	FRpcGasGameplayEffectContext* NewCtx = new FRpcGasGameplayEffectContext();
+
+	if (BaseCtx)
+	{
+		AActor* Instigator = BaseCtx->GetInstigator();
+		AActor* EffectCauser = BaseCtx->GetEffectCauser();
+
+		if (Instigator || EffectCauser)
+		{
+			NewCtx->AddInstigator(Instigator, EffectCauser);
+		}
+
+		if (const UObject* SourceObject = BaseCtx->GetSourceObject())
+		{
+			NewCtx->AddSourceObject(SourceObject);
+		}
+
+		if (const FHitResult* Hit = BaseCtx->GetHitResult())
+		{
+			NewCtx->AddHitResult(*Hit, false);
+		}
+
+		const TArray<TWeakObjectPtr<AActor>>& Actors = BaseCtx->GetActors();
+		if (Actors.Num() > 0)
+		{
+			NewCtx->AddActors(Actors, false);
+		}
+
+		if (BaseCtx->HasOrigin())
+		{
+			NewCtx->AddOrigin(BaseCtx->GetOrigin());
+		}
+	}
+
+	return FGameplayEffectContextHandle(NewCtx);
+}
+
+
 

@@ -2,10 +2,15 @@
 
 #include "CreatureBase.h"
 #include "AbilitySystemComponent.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/GasFramework/Components/ArmamentComponent.h"
 #include "RpcGasGaming/GasFramework/Components/ComboComponent.h"
-#include "RpcGasGaming/Item/Weapon/WeaponBase.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
+
 
 // Sets default values
 ACreatureBase::ACreatureBase()
@@ -14,6 +19,7 @@ ACreatureBase::ACreatureBase()
 	PrimaryActorTick.bCanEverTick = true;
 	MotionWarpingComponent=CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
 	CreatureComboComponent=CreateDefaultSubobject<UComboComponent>(TEXT("CreatureComboComponent"));
+	ArmamentComponent=CreateDefaultSubobject<UArmamentComponent>(TEXT("ArmamentComponent"));
 }
 
 void ACreatureBase::GiveStartUpAbilities()
@@ -31,15 +37,23 @@ void ACreatureBase::GiveStartUpAbilities()
 
 void ACreatureBase::ApplyDefaultPassiveEffects()
 {
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	URpcGasAbilityComponent* ASC = Cast<URpcGasAbilityComponent>(GetAbilitySystemComponent());
 	if (!ASC)return;
 	URpcGasAttributeSet* RpcGasAttributeSet = Cast<URpcGasAttributeSet>(GetAttributeSet());
 	if (!IsValid(RpcGasAttributeSet)) return;
-	//创建一个"效果上下文"，记录"谁发起了这个 GE"。
-	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
 	for (auto Effect : DefaultPassiveEffects)
 	{
+	    //创建一个"效果上下文"，记录"谁发起了这个 GE"。
+	    FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
 		if (!Effect) continue;
+		FRpcGasGameplayEffectContext* RpcGasContextHandle =
+		static_cast<FRpcGasGameplayEffectContext*>(ContextHandle.Get());
+		if (!RpcGasContextHandle)
+		{
+			UE_LOG(LogTemp,Error,TEXT("FailedToMakeOwnedContext ! ! !"))
+			return;
+		}
+		RpcGasContextHandle->HitDirection = ECalculateDirection::Forward;
 		FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(
 			Effect,
 			RpcGasAttributeSet->GetCreatureLevel(),
@@ -55,6 +69,8 @@ void ACreatureBase::ApplyDefaultPassiveEffects()
 		RpcGasAttributeSet->bAttributesInitialized = true;
 		RpcGasAttributeSet->OnAttributesInitialized.Broadcast();
 	}
+	RpcGasAttributeSet->OnDamageTaken.AddUObject(this,&ACreatureBase::HandleDamageTaken);
+	RpcGasAttributeSet->OnDeath.AddUObject(this,&ACreatureBase::HandleDeath);
 }
 void ACreatureBase::BeginPlay()
 {
@@ -72,43 +88,105 @@ void ACreatureBase::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
-void ACreatureBase::SpawnWeapon()
+
+
+void ACreatureBase::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
-	if (!CreatureDataTable)
-	{
-		CreatureDataTable=LoadObject<UDataTable>(this,TEXT("/Script/Engine.DataTable'/Game/Data/InitCreatureDefaults/DT_CreatureDefaults.DT_CreatureDefaults'"));
-	}
-	FCreatureDefaultsSettings* Row = CreatureDataTable->FindRow<FCreatureDefaultsSettings>(CreatureName,TEXT("找不到对应单位"));
-	if (!Row) return;
-	if (Row->Weapon)
-	{
-		// 定义生成参数
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-		SpawnParams.Instigator = GetInstigator();
-		//无视碰撞，强制生成
-		SpawnParams.SpawnCollisionHandlingOverride = 
-			ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		// 生成武器
-		UsingWeapon = GetWorld()->SpawnActor<AWeaponBase>(
-			Row->Weapon,                    // 在蓝图选定的类
-			GetActorLocation(),             // 生成位置
-			GetActorRotation(),             // 生成旋转
-			SpawnParams
-		);
-		// 武器挂载
-		if (UsingWeapon)
-		{
-			// 例如附加到角色的武器插槽
-			UsingWeapon->AttachToComponent(
-				GetMesh(), 
-				FAttachmentTransformRules::SnapToTargetIncludingScale, 
-				Row->WeaponSocketName
-			);
-		}
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("WeaponClass is not set!"));
-	}
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 }
+
+void ACreatureBase::HandleDeath(float Damage,ECalculateDirection HitDirection,AActor* InstigatorActor)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!HasAuthority()||!ASC||ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcStateTags::State_Combat_Death)||!DeathStateEffect) return;
+
+	// 1. 先应用死亡 GE，授予 State.Combat.Death，防止重复死亡
+	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+
+	if (InstigatorActor)
+	{
+		ContextHandle.AddInstigator(InstigatorActor, InstigatorActor);
+	}
+
+	FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(
+		DeathStateEffect,
+		1.f,
+		ContextHandle
+	);
+	if (SpecHandle.IsValid())
+	{
+		ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	}
+	
+	FGameplayTagContainer CancelTags;
+	CancelTags.AddTag(GasRpcTags::GasRpcAbilitiesTags::Ability_Combat_LightAttack);
+	CancelTags.AddTag(GasRpcTags::GasRpcAbilitiesTags::Ability_Movement_Dodge);
+	CancelTags.AddTag(GasRpcTags::GasRpcAbilitiesTags::Ability_Combat_HitReact);
+	ASC->CancelAbilities(&CancelTags);
+	
+	FVector ImpulseDirection = FVector::ZeroVector;
+
+	if (InstigatorActor)
+	{
+		// 重点：自己 - 攻击者
+		// 表示从攻击者打向自己，尸体往远离攻击者的方向飞
+		ImpulseDirection = GetActorLocation() - InstigatorActor->GetActorLocation();
+		ImpulseDirection.Z = 0.f;
+	}
+
+	if (ImpulseDirection.IsNearlyZero())
+	{
+		// fallback：没有攻击者时，再用 HitDirection 或自身朝向兜底
+		ImpulseDirection = -GetActorForwardVector();
+	}
+
+	ImpulseDirection = ImpulseDirection.GetSafeNormal();
+	
+	// 再多播死亡表现
+	Multicast_StartDeathRagdoll(ImpulseDirection, 1000.f);
+}
+
+void ACreatureBase::HandleDamageTaken(float Damage, ECalculateDirection HitDirection, AActor* InstigatorActor)
+{
+	LastHitDirection=HitDirection;
+	UE_LOG(LogTemp,Error,TEXT("受到了 %f 点伤害，伤害来源：%s，攻击方向：%d"),Damage,InstigatorActor?*InstigatorActor->GetName():TEXT("未知"),(int)HitDirection)
+	FGameplayTagContainer TagContainer(GasRpcTags::GasRpcStateTags::State_Combat_HitReact);
+	GetAbilitySystemComponent()->TryActivateAbilitiesByTag(TagContainer,true);
+}
+
+void ACreatureBase::Multicast_StartDeathRagdoll_Implementation(FVector_NetQuantizeNormal ImpulseDirection,
+	float ImpulseStrength)
+{
+	OnDeathForUI.Broadcast();
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->StopMovementImmediately();
+		MoveComp->DisableMovement();
+	}
+
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp)
+	{
+		return;
+	}
+
+	MeshComp->SetCollisionProfileName(TEXT("Ragdoll"));
+	MeshComp->SetAllBodiesSimulatePhysics(true);
+	MeshComp->SetSimulatePhysics(true);
+	MeshComp->WakeAllRigidBodies();
+	MeshComp->bBlendPhysics = true;
+
+	const FVector FinalImpulse =
+		ImpulseDirection.GetSafeNormal() * ImpulseStrength
+		+ FVector(0.f, 0.f, 150.f);
+
+	MeshComp->AddImpulse(FinalImpulse, NAME_None, true);
+}
+
+
+

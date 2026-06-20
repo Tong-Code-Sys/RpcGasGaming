@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimNotifies/AnimNotifyState.h"
-#include "ANS_WeaponCollision.generated.h"
+#include "ANS_WeaponHitDetection.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class RPCGASGAMING_API UANS_WeaponCollision : public UAnimNotifyState
+class RPCGASGAMING_API UANS_WeaponHitDetection : public UAnimNotifyState
 {
 	GENERATED_BODY()
 protected:

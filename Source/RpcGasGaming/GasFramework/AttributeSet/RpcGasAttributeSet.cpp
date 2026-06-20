@@ -4,6 +4,7 @@
 #include "RpcGasAttributeSet.h"
 #include "Net/UnrealNetwork.h"
 #include "GameplayEffectExtension.h"
+#include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
 void URpcGasAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -36,10 +37,44 @@ void URpcGasAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimePrope
 
 void URpcGasAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data)
 {
+	Super::PostGameplayEffectExecute(Data);
 	// 血量钳制
 	if (Data.EvaluatedData.Attribute == GetCurrentHealthAttribute())
 	{
-		SetCurrentHealth(FMath::Clamp(GetCurrentHealth(), 0.0f, GetMaxHealth()));
+		const float RawDelta = Data.EvaluatedData.Magnitude;
+
+		SetCurrentHealth(FMath::Clamp(GetCurrentHealth(), 0.f, GetMaxHealth()));
+
+		if (RawDelta < 0.f)
+		{
+			const float Damage = -RawDelta;
+
+			ECalculateDirection HitDirection = ECalculateDirection::Forward;
+			AActor* InstigatorActor = nullptr;
+
+			const FGameplayEffectContextHandle& ContextHandle = Data.EffectSpec.GetContext();
+
+			if (const FGameplayEffectContext* Context = ContextHandle.Get())
+			{
+				InstigatorActor = Context->GetInstigator();
+				UE_LOG(LogTemp,Error,TEXT("%s"),*Context->GetInstigator()->GetName())
+			}
+
+			if (const FRpcGasGameplayEffectContext* RpcContext =
+				static_cast<const FRpcGasGameplayEffectContext*>(ContextHandle.Get()))
+			{
+				HitDirection = RpcContext->HitDirection;
+				UE_LOG(LogTemp,Error,TEXT("%d"),(int)HitDirection)
+			}
+
+			if (GetCurrentHealth() <= 0.f)
+			{
+				OnDeath.Broadcast(Damage, HitDirection, InstigatorActor);
+				return;
+			}
+
+			OnDamageTaken.Broadcast(Damage, HitDirection, InstigatorActor);
+		}
 	}
 	// 体力钳制
 	else if (Data.EvaluatedData.Attribute == GetCurrentStaminaAttribute())
@@ -56,7 +91,6 @@ void URpcGasAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffect
 	{
 		SetCurrentFury(FMath::Clamp(GetCurrentFury(), 0.0f, GetMaxFury()));
 	}
-	Super::PostGameplayEffectExecute(Data);
 }
 
 void URpcGasAttributeSet::OnRep_AttributesInitialized()
