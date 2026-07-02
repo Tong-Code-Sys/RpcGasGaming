@@ -49,4 +49,6 @@ protected:
 	UDataTable* CreatureDataTable;
 public:
 	AWeaponBase* GetEquippedWeapon() const { return EquippedWeapon; }
+	//武器掉落
+	void DropEquippedWeapon(const FVector& ImpulseDirection);
 };

@@ -24,6 +24,24 @@ AWeaponBase::AWeaponBase()
 	bReplicates = true;
 }
 
+
+void AWeaponBase::OnDroppedFromOwner_Implementation(const FVector& ImpulseDirection)
+{
+	SetReplicateMovement(true);
+
+	WeaponSkeletalMesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+	
+	WeaponSkeletalMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	WeaponSkeletalMesh->SetCollisionProfileName(TEXT("WeaponDropped"));
+	WeaponSkeletalMesh->SetSimulatePhysics(true);
+	WeaponSkeletalMesh->WakeAllRigidBodies();
+
+	const FVector FinalImpulse =
+		ImpulseDirection.GetSafeNormal() * 300.f + FVector(0.f, 0.f, 100.f);
+
+	WeaponSkeletalMesh->AddImpulse(FinalImpulse, NAME_None, false);
+}
+
 // Called when the game starts or when spawned
 void AWeaponBase::BeginPlay()
 {
@@ -36,8 +54,8 @@ void AWeaponBase::OnWeaponCollisionBeginOverlap(UPrimitiveComponent* OverlappedC
 {
 	AActor* OwnerActor = GetOwner();
 	if (!HasAuthority()||!OtherActor || OtherActor == this ||!OwnerActor||OtherActor == OwnerActor) return;
-	
 	OnWeaponHitDetected.Broadcast(this, OtherActor);
+	UE_LOG(LogTemp,Error,TEXT("HitActorName:%s"),*OwnerActor->GetName());
 }
 
 void AWeaponBase::SetWeaponHitDetectionEnabled(bool bEnabled)

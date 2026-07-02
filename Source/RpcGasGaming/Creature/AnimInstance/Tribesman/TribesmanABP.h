@@ -14,7 +14,11 @@ UCLASS()
 class RPCGASGAMING_API UTribesmanABP : public UAnimInstance
 {
 	GENERATED_BODY()
+public:
+	UTribesmanABP();
 protected:
+	UPROPERTY(BlueprintReadOnly)
+	float IdleRandomRate = 0.f;
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 	UPROPERTY(BlueprintReadOnly)
 	bool bTribesmanIsFalling= false;

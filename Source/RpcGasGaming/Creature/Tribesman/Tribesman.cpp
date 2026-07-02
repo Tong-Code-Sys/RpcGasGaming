@@ -4,6 +4,8 @@
 #include "Tribesman.h"
 
 #include "AbilitySystemComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "RpcGasGaming/GamePlay/RpcGasAIController.h"
 #include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
@@ -23,6 +25,7 @@ ATribesman::ATribesman()
 	TribesmanAsc->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	AttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>(TEXT("RpcGasAttributeSet"));
 	CreatureName="Tribesman";
+	AIControllerClass=ARpcGasAIController::StaticClass();
 }
 
 // Called when the game starts or when spawned

@@ -8,7 +8,7 @@ public class RpcGasGaming : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput","UMG","Slate","SlateCore","GameplayAbilities","GameplayTags","GameplayTasks","AIModule","MotionWarping","Niagara"});
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput","UMG","Slate","SlateCore","GameplayAbilities","GameplayTags","GameplayTasks","AIModule","MotionWarping","Niagara","NavigationSystem"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

@@ -34,6 +34,7 @@ namespace GasRpcTags
 	{
 		// ================================// Movement// ================================
 		UE_DEFINE_GAMEPLAY_TAG(Ability_Movement_Dodge, "Ability.Movement.Dodge");
+		UE_DEFINE_GAMEPLAY_TAG(Ability_Movement_Turn, "Ability.Movement.TurnToLocation");
 		// ================================// Combat// ================================
 		UE_DEFINE_GAMEPLAY_TAG(Ability_Combat_LightAttack, "Ability.Combat.LightAttack");
 		UE_DEFINE_GAMEPLAY_TAG(Ability_Combat_HitReact, "Ability.Combat.HitReact");
@@ -52,6 +53,7 @@ namespace GasRpcTags
 		UE_DEFINE_GAMEPLAY_TAG(State_Combat_Attacking, "State.Combat.Attacking");
 		UE_DEFINE_GAMEPLAY_TAG(State_Combat_HitReact, "State.Combat.HitReact");
 		UE_DEFINE_GAMEPLAY_TAG(State_Movement_Dodge, "State.Movement.Dodge");
+		UE_DEFINE_GAMEPLAY_TAG(State_Movement_Turning, "State.Movement.Turning");
 	}
 	namespace GasRpcInputTags
 	{

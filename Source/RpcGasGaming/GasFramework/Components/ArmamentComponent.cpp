@@ -5,6 +5,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "GameplayEffectTypes.h"
+#include "Components/CapsuleComponent.h"
 #include "Microsoft/COMPointer.h"
 #include "Net/UnrealNetwork.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
@@ -30,13 +31,16 @@ void UArmamentComponent::HandleWeaponHitDetected(AWeaponBase* HitWeapon, AActor*
 {
 	ACreatureBase* OwnerActor = Cast<ACreatureBase>(GetOwner());
 	if (!OwnerActor || !OwnerActor->HasAuthority()||!HitWeapon || HitWeapon != EquippedWeapon||HitActorsThisSwing.Contains(HitActor)) return;
-	
 	URpcGasAbilityComponent* SourceASC = Cast<URpcGasAbilityComponent>(OwnerActor->GetAbilitySystemComponent());
 	if (!SourceASC) return;
-	
 	URpcGasAbilityComponent* TargetASC = Cast<URpcGasAbilityComponent>(HitActor->FindComponentByClass<UAbilitySystemComponent>());
-	if (!TargetASC) return;
-	
+	if (!TargetASC)
+	{
+		ACreatureBase* PlayerActor = Cast<ACreatureBase>(HitActor);
+		if (!PlayerActor) return;
+		TargetASC = Cast<URpcGasAbilityComponent>(PlayerActor->GetAbilitySystemComponent());
+		if (!TargetASC) return;
+	}
 	// 先加入，防止同一帧多次重复触发
 	HitActorsThisSwing.Add(HitActor);
 	FGameplayEffectContextHandle ContextHandle = SourceASC->MakeEffectContext();
@@ -45,7 +49,7 @@ void UArmamentComponent::HandleWeaponHitDetected(AWeaponBase* HitWeapon, AActor*
 		static_cast<FRpcGasGameplayEffectContext*>(ContextHandle.Get());
 	if (!RpcGasContextHandle)
 	{
-		UE_LOG(LogTemp,Error,TEXT("FailedToMakeOwnedContext ! ! !"))
+		UE_LOG(LogTemp,Error,TEXT("FailedToMakeOwnedContext!!!"))
 		return;
 	}
 	ECalculateDirection Direction = URpcGasFormulaLibrary::CalculateDirection(HitActor->GetActorLocation(),OwnerActor->GetActorLocation(),HitActor->GetActorRotation());
@@ -59,7 +63,6 @@ void UArmamentComponent::HandleWeaponHitDetected(AWeaponBase* HitWeapon, AActor*
 	);
 
 	if (!SpecHandle.Data.IsValid()) return;
-	
 	SourceASC->ApplyGameplayEffectSpecToTarget(
 		*SpecHandle.Data.Get(),
 		TargetASC
@@ -153,6 +156,37 @@ void UArmamentComponent::BeginPlay()
 {
 	Super::BeginPlay();
 }
+
+void UArmamentComponent::DropEquippedWeapon(const FVector& ImpulseDirection)
+{
+	ACreatureBase* OwnerCreature = Cast<ACreatureBase>(GetOwner());
+	
+	if (!OwnerCreature || !OwnerCreature->HasAuthority()) return;
+	
+	if (!EquippedWeapon) return;
+
+	AWeaponBase* WeaponToDrop = EquippedWeapon;
+
+	// 1. 先关闭武器伤害碰撞，防止尸体掉落时武器还在打人
+	WeaponToDrop->CollisionCapsule->SetCollisionProfileName(TEXT("NoCollision"));
+
+	// 2. 清空本轮命中记录
+	HitActorsThisSwing.Empty();
+
+	// 3. 从角色手上脱离
+	WeaponToDrop->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+
+	// 4. 清除持有关系
+	WeaponToDrop->SetOwner(nullptr);
+	WeaponToDrop->SetInstigator(nullptr);
+
+	// 5. 设置为掉落状态
+	WeaponToDrop->OnDroppedFromOwner(ImpulseDirection);
+
+	// 6. 清空装备引用
+	EquippedWeapon = nullptr;
+}
+
 
 
 

@@ -6,6 +6,11 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
 
+UTribesmanABP::UTribesmanABP()
+{
+	IdleRandomRate=FMath::RandRange(0.75, 1.25);
+}
+
 void UTribesmanABP::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);

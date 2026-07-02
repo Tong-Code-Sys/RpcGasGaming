@@ -10,6 +10,8 @@
 #include "RpcGasGaming/GasFramework/Components/ArmamentComponent.h"
 #include "CreatureBase.generated.h"
 
+class UEnemyAIConfig;
+class UBehaviorTree;
 enum class ECalculateDirection : uint8;
 class UArmamentComponent;
 class UComboComponent;
@@ -25,6 +27,33 @@ class UGameplayAbility;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAscAsInitialize,UAbilitySystemComponent*,ASC,UAttributeSet*,AS);
 //通知UI单位已经死亡
 DECLARE_MULTICAST_DELEGATE(FOnDeathForUISignature);
+// 转身完成回调。
+// 参数 bSucceeded 表示转身是否成功完成。
+// true：正常完成
+// false：被打断、取消、失败
+DECLARE_MULTICAST_DELEGATE_OneParam(FTurnToLocationFinishedSignature, bool bSucceeded);
+// AI攻击完成回调。
+DECLARE_MULTICAST_DELEGATE_OneParam(FAIAttackFinishedSignature, bool bSucceeded);
+
+USTRUCT(BlueprintType)
+struct FEnemyHomeInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<AActor> HomeActor = nullptr;
+
+	// 敌人脱战后回到的位置和朝向
+	UPROPERTY()
+	FTransform ReturnTransform = FTransform::Identity;
+
+	// 巡逻中心，可以是出生点，也可以是篝火/营地中心
+	UPROPERTY()
+	FVector PatrolCenterLocation = FVector::ZeroVector;
+
+	UPROPERTY()
+	bool bHasHomeInfo = false;
+};
 
 UCLASS()
 class RPCGASGAMING_API ACreatureBase : public ACharacter,public IAbilitySystemInterface
@@ -105,4 +134,83 @@ public:
 	UMotionWarpingComponent* GetMotionWarpingComponent() const {return MotionWarpingComponent;}
 	UComboComponent* GetCreatureComboComponent() const {return CreatureComboComponent;}
 	UArmamentComponent* GetCreatureCombatReactionComponent() const {return ArmamentComponent;}
+	UBehaviorTree* GetBehaviorTree() const {return AIBehaviorTree;}
+	UEnemyAIConfig* GetAIConfig() const {return EnemyAIConfig;}
+	
+    //AI相关
+protected:
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UBehaviorTree> AIBehaviorTree;
+	// 选择一个派生自 UEnemyAIConfig 的 Blueprint 类
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "AI")
+	TObjectPtr<UEnemyAIConfig> EnemyAIConfig;
+	//出身点的信息
+	UPROPERTY()
+	FEnemyHomeInfo HomeInfo;
+	
+public:
+	void SetHomeInfo(
+		AActor* InHomeActor,
+		const FTransform& InReturnTransform,
+		const FVector& InPatrolCenterLocation
+	);
+	//起始点相关
+	AActor* GetHomeActor() const;
+	FVector GetReturnLocation() const;
+	FRotator GetReturnRotation() const;
+	FTransform GetReturnTransform() const;
+	FVector GetPatrolCenterLocation() const;
+
+	// 行为树请求角色转向某个世界坐标。
+	// 这里后面会负责保存PendingTurnTargetLocation，并施放GA_Movement_TurnToLocation。
+	bool RequestTurnToLocation(const FVector& TargetLocation);
+
+	// 行为树被中断时调用，用来取消当前转身Ability。
+	void CancelTurnToLocation();
+
+	// 转身 Ability 结束时调用，用来通知正在等待的BTTask。
+	void NotifyTurnToLocationFinished(bool bSucceeded);
+	
+	/* 转身 Ability 激活后，用这个函数读取行为树传进来的目标点。*/
+	bool GetPendingTurnTargetLocation(FVector& OutTargetLocation) const;
+	
+	/* 转身完成 / 失败 / 取消后清理目标点。*/
+	void ClearPendingTurnTargetLocation();
+	
+	// BTTask 会监听这个委托，等待转身 Ability 结束。
+	FTurnToLocationFinishedSignature OnTurnToLocationFinished;
+	
+	
+	/* AI攻击目标 */
+	bool RequestAIAttack(const AActor* TargetActor) const;
+	
+	// 攻击 Ability 结束时调用，用来通知正在等待的BTTask。
+	void NotifyAttackFinished(bool bSucceeded);
+	
+	// BTTask 会监听这个委托，等待攻击 Ability 结束。
+	FAIAttackFinishedSignature OnAIAttackFinished;
+	
+protected:
+
+	// 行为树传给转身 Ability 的目标点。
+	// 例如 PatrolLocation、LastKnownTargetLocation 等。
+	UPROPERTY()
+	FVector PendingTurnTargetLocation = FVector::ZeroVector;
+
+	// 不要用 FVector 是否为 Zero 判断目标是否有效。因为世界原点 (0,0,0) 也可能是合法目标点。
+	UPROPERTY()
+	bool bHasPendingTurnTargetLocation = false;
+	
+public:
+	
+	/*同步 MotionWarping Target。服务器调用，所有端都会设置同一个 WarpTarget。这样 RootMotion Montage 在客户端也能按同样目标做 MotionWarping。*/
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_UpdateMotionWarpingTarget(
+		FName WarpTargetName,
+		const FTransform& WarpTargetTransform
+	);
+
+	/*清理 MotionWarping Target。转身结束、取消、被打断时调用。*/
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_RemoveMotionWarpingTarget(FName WarpTargetName);
 };

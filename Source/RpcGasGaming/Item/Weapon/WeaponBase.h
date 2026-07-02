@@ -30,6 +30,9 @@ public:
 	void SetWeaponHitDetectionEnabled(bool bEnabled);
 	//广播攻击检测
 	FOnWeaponHitDetectedSignature OnWeaponHitDetected;
+	//武器掉落
+	UFUNCTION(NetMulticast, Reliable)
+	void OnDroppedFromOwner(const FVector& ImpulseDirection);
 
 protected:
 	// Called when the game starts or when spawned

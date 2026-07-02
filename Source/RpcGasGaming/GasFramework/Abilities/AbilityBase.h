@@ -5,13 +5,13 @@
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
+#include "RpcGasGaming/UI/RpcGas_WidgetComponent.h"
 #include "AbilityBase.generated.h"
 
 /**
  * 
  */
 
-struct FAttributeDelegateBinding;
 class UAbilityTask_PlayMontageAndWait;
 class URpcGasAbilityComponent;
 class UAbilityTask_WaitGameplayEvent;
@@ -102,6 +102,5 @@ protected:
 	// ===== Montage Task =====
 	UPROPERTY()
 	TObjectPtr<UAbilityTask_PlayMontageAndWait> MontageTask;
-	
 	
 };
