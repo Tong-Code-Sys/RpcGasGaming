@@ -4,17 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "PlayerPC.generated.h"
+#include "RpcGasPlayerController.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class RPCGASGAMING_API APlayerPC : public APlayerController
+class RPCGASGAMING_API ARpcGasPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 public:
-	APlayerPC();
+	ARpcGasPlayerController();
 	//获取鼠标下的检测
 	bool HitResultUnderCursor(FHitResult& OutHitResult) const;
 

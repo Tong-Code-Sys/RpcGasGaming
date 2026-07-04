@@ -3,14 +3,16 @@
 
 #include "AIAttackAbilityLong.h"
 
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
+
 void UAIAttackAbilityLong::OnAbilityStarted()
 {
-	Super::OnAbilityStarted();
+	
 }
 
 void UAIAttackAbilityLong::OnAbilityEnded()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (Creature && Creature->HasAuthority())
 	{
 		// 通知正在等待的 BTTask。
@@ -40,7 +42,7 @@ void UAIAttackAbilityLong::OnMontageInterrupted()
 
 void UAIAttackAbilityLong::ActivateAbilityFlow()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (!Creature)
 	{
 		FinishAttackAbility(false, true);

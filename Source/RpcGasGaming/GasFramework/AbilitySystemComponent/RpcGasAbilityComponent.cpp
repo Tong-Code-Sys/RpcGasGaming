@@ -37,35 +37,10 @@ void URpcGasAbilityComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	// ...
 }
 
-void URpcGasAbilityComponent::HandleAutoActiveAbility(const FGameplayAbilitySpec& AbilitySpec)
-{
-	if (!IsValid(AbilitySpec.Ability))return;
-	/*for (const FGameplayTag& Tags:AbilitySpec.Ability->GetAssetTags())
-	{
-		if (Tags.MatchesTagExact(GasRpcTags::GasRpcAbilities::Tags_Abilities_ActivateOnGiven))
-		{
-			TryActivateAbility(AbilitySpec.Handle);
-			return;
-		}
-	}*/
-}
 
-void URpcGasAbilityComponent::OnGiveAbility(FGameplayAbilitySpec& AbilitySpec)
-{
-	Super::OnGiveAbility(AbilitySpec);
-	
-	HandleAutoActiveAbility(AbilitySpec);
-}
 
-void URpcGasAbilityComponent::OnRep_ActivateAbilities()
-{
-	Super::OnRep_ActivateAbilities();
-	FScopedAbilityListLock ActiveScopeLock(*this);
-	for (auto& AbilitySpec : GetActivatableAbilities())
-	{
-		HandleAutoActiveAbility(AbilitySpec);
-	}
-}
+
+
 
 FGameplayEffectContextHandle URpcGasAbilityComponent::MakeEffectContext() const
 {

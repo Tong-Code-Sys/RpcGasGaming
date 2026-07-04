@@ -10,10 +10,11 @@
 
 AMainPlayerState::AMainPlayerState()
 {
+	// 设置网络更新频率为 100Hz，确保该 Actor 每秒向客户端同步 100 次状态
 	SetNetUpdateFrequency(100.f);
+	RpcGasAttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>("RpcGasAttributeSet");
 	AbilitySystemComponent=CreateDefaultSubobject<URpcGasAbilityComponent>("AbilitySystemComponent");
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
-	RpcGasAttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>("RpcGasAttributeSet");
 }
 
 UAbilitySystemComponent* AMainPlayerState::GetAbilitySystemComponent() const

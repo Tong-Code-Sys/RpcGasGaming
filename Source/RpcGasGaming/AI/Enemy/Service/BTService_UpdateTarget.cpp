@@ -3,10 +3,14 @@
 
 #include "BTService_UpdateTarget.h"
 
+#include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
-#include "RpcGasGaming/GasCore/Data/EnemyAIConfig.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
+#include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
+#include "RpcGasGaming/ProjectCore/Data/EnemyAIConfig.h"
 
 
 UBTService_UpdateTarget::UBTService_UpdateTarget()
@@ -61,7 +65,7 @@ bool UBTService_UpdateTarget::BuildTargetUpdateContext(UBehaviorTreeComponent& O
 	OutContext.AttackRange = DefaultAttackRange;
 	OutContext.LoseRange = DefaultLoseRange;
 
-	ACreatureBase* Creature = Cast<ACreatureBase>(AIPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(AIPawn);
 	if (Creature && Creature->GetAIConfig())
 	{
 		const UEnemyAIConfig* AIConfig = Creature->GetAIConfig();
@@ -219,10 +223,23 @@ APawn* UBTService_UpdateTarget::FindClosestPlayerPawn(UWorld* World, APawn* AIPa
 
 bool UBTService_UpdateTarget::IsValidTargetPawn(APawn* Pawn) const
 {
-	if (!IsValid(Pawn)) return false;
+	if (!IsValid(Pawn))
+	{
+		return false;
+	}
 	
 	if (!Pawn->IsPlayerControlled()) return false;
+
+	UAbilitySystemComponent* ASC =
+		UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Pawn);
+
+	if (!ASC) return false;
 	
+	if (ASC->HasMatchingGameplayTag(GasRpcTags::GasRpcStateTags::State_Combat_Death))
+	{
+		return false;
+	}
+
 	return true;
 }
 

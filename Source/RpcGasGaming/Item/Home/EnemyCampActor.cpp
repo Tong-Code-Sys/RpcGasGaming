@@ -6,6 +6,7 @@
 #include "EnemyCampSpawnPointComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 // Sets default values
 AEnemyCampActor::AEnemyCampActor()
 {
@@ -48,7 +49,7 @@ void AEnemyCampActor::SpawnEnemies()
 		
 		const FTransform SpawnTransform = SpawnPoint->GetComponentTransform();
 		
-		ACreatureBase* Enemy = WorldContext->SpawnActorDeferred<ACreatureBase>(
+		AAICharacterBase* Enemy = WorldContext->SpawnActorDeferred<AAICharacterBase>(
 	        EnemyClass,
 	        SpawnTransform,
 	        this,

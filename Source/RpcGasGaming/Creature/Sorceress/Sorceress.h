@@ -6,7 +6,7 @@
 #include "RpcGasGaming/Creature/CreatureBase.h"
 #include "Sorceress.generated.h"
 
-class APlayerPC;
+class ARpcGasPlayerController;
 struct FInputActionValue;
 class UCustomKeySaveGame;
 class UInputAction;
@@ -45,16 +45,13 @@ protected:
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 	//AbilitySystemComponent
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	
 protected:
 	UPROPERTY()
-	APlayerPC* PlayerPC;
+	ARpcGasPlayerController* PlayerPC;
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* IMC_Player;
 	UPROPERTY()
@@ -66,7 +63,6 @@ protected:
 	void SetUpPlayerInputData(); 
 	void Move(const FInputActionValue& InputActionValue);
 	void AddAxisActionImc(FName KeyEventName,EAxis::Type Axis,bool Negate);
-	virtual void LeftClick() override;
 	//返回的是鼠标下的HitResult
 	FUnderCursorHitResult CachedCursorHit{};
 public:

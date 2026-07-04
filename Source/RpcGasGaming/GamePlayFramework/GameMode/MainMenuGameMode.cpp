@@ -2,8 +2,8 @@
 
 
 #include "MainMenuGameMode.h"
+#include "RpcGasGaming/GamePlayFramework/HUD/MainMenuHud.h"
 
-#include "MainMenuHud.h"
 
 AMainMenuGameMode::AMainMenuGameMode()
 {

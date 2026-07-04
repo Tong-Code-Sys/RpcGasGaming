@@ -9,7 +9,6 @@
 #include "Microsoft/COMPointer.h"
 #include "Net/UnrealNetwork.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/Item/Weapon/WeaponBase.h"
 #include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"

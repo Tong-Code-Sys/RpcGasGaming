@@ -3,6 +3,8 @@
 
 #include "TurnToLocationAbilityBase.h"
 
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
+
 void UTurnToLocationAbilityBase::OnAbilityStarted()
 {
 	Super::OnAbilityStarted();
@@ -10,7 +12,7 @@ void UTurnToLocationAbilityBase::OnAbilityStarted()
 
 void UTurnToLocationAbilityBase::OnAbilityEnded()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (Creature && Creature->HasAuthority())
 	{
 		// 清理 MotionWarping Target。
@@ -43,7 +45,7 @@ void UTurnToLocationAbilityBase::OnMontageInterrupted()
 
 void UTurnToLocationAbilityBase::ActivateAbilityFlow()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (!Creature)
 	{
 		FinishTurnAbility(false, true);
@@ -132,9 +134,10 @@ bool UTurnToLocationAbilityBase::BuildTurnWarpTargetTransform(FTransform& OutWar
 	{
 		return false;
 	}
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 
 	FVector TargetLocation = FVector::ZeroVector;
-	if (!CachedCreature->GetPendingTurnTargetLocation(TargetLocation))
+	if (!Creature->GetPendingTurnTargetLocation(TargetLocation))
 	{
 		return false;
 	}

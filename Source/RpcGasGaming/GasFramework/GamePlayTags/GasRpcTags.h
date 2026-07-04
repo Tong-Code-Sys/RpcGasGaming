@@ -55,6 +55,7 @@ namespace GasRpcTags
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Movement_TurnToLocation);
 		// ================================// Combat // ================================
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Combat_LightAttack);
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Combat_AI_Attack);
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Combat_HitReact);
 	}
 	namespace GasRpcCooldownTags

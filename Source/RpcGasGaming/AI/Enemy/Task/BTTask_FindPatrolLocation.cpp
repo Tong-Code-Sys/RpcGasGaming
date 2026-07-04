@@ -6,8 +6,8 @@
 #include "AIController.h"
 #include "NavigationSystem.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "RpcGasGaming/Creature/CreatureBase.h"
-#include "RpcGasGaming/GasCore/Data/EnemyAIConfig.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
+#include "RpcGasGaming/ProjectCore/Data/EnemyAIConfig.h"
 
 UBTTask_FindPatrolLocation::UBTTask_FindPatrolLocation()
 {
@@ -34,7 +34,7 @@ EBTNodeResult::Type UBTTask_FindPatrolLocation::ExecuteTask(UBehaviorTreeCompone
 	//巡逻范围
 	float PatrolRadius = DefaultPatrolRadius;
 
-	ACreatureBase* Creature = Cast<ACreatureBase>(AIPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(AIPawn);
 	if (Creature && Creature->GetAIConfig())
 	{
 		const UEnemyAIConfig* AIConfig = Creature->GetAIConfig();

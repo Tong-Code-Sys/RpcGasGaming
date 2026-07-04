@@ -3,14 +3,14 @@
 
 #include "GasGameMode.h"
 
-#include "MainPlayerState.h"
-#include "PlayerPC.h"
-#include "RpcGasGaming/Creature/Samurai/Samurai.h"
+#include "RpcGasGaming/Creature/Player/Samurai/Samurai.h"
+#include "RpcGasGaming/GamePlayFramework/Controller/RpcGasPlayerController.h"
+#include "RpcGasGaming/GamePlayFramework/PlayerState/MainPlayerState.h"
 
 AGasGameMode::AGasGameMode()
 {
 	ConstructorHelpers::FClassFinder<ASamurai>PlayerClass(TEXT("/Script/Engine.Blueprint'/Game/Blueprints/Player/Samurai.Samurai_C'"));
 	DefaultPawnClass=PlayerClass.Class;
-	PlayerControllerClass=APlayerPC::StaticClass();
+	PlayerControllerClass=ARpcGasPlayerController::StaticClass();
 	PlayerStateClass=AMainPlayerState::StaticClass();
 }

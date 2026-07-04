@@ -7,6 +7,7 @@
 #include "RpcGasGaming/Creature/CreatureBase.h"
 #include "BTTask_TurnToLocation.generated.h"
 
+class AAICharacterBase;
 /**
  * 
  */
@@ -38,7 +39,7 @@ private:
 	/*这个函数只做安全检查和对象获取*/
 	bool ResolveTaskContext(
 		UBehaviorTreeComponent& OwnerComp,
-		ACreatureBase*& OutCreature,
+		AAICharacterBase*& OutCreature,
 		UBlackboardComponent*& OutBlackboardComp
 	) const;
 
@@ -53,7 +54,7 @@ private:
 	// 当前正在执行这个 Task 的角色。
 	// 因为这是 Latent Task，需要缓存起来等待 Ability 完成。
 	UPROPERTY()
-	TObjectPtr<ACreatureBase> CachedCreature;
+	TObjectPtr<AAICharacterBase> CachedCreature;
 
 	// 当前行为树组件。
 	// Ability 完成后需要用它调用 FinishLatentTask。

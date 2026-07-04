@@ -6,6 +6,7 @@
 #include "BehaviorTree/BehaviorTree.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 
 
 // Sets default values
@@ -26,7 +27,7 @@ void ARpcGasAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 	
-	ACreatureBase* Creature = Cast<ACreatureBase>(InPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(InPawn);
 	BehaviorTreeAsset=Creature->GetBehaviorTree();
 	
 	if (!InPawn || !BehaviorTreeAsset) return;
@@ -50,7 +51,7 @@ void ARpcGasAIController::InitBlackboardValues(APawn* InPawn, UBlackboardCompone
 {
 	if (!InPawn || !BlackboardComp) return;
 	
-	ACreatureBase* Creature = Cast<ACreatureBase>(InPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(InPawn);
 
 	if (Creature)
 	{

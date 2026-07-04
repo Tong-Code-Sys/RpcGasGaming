@@ -1,61 +1,40 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Tribesman.h"
-
+#include "Samurai.h"
 #include "AbilitySystemComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "RpcGasGaming/GamePlay/RpcGasAIController.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
-#include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
-#include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
 #include "RpcGasGaming/GasFramework/GamePlayTags/GasRpcTags.h"
 
 
 // Sets default values
-ATribesman::ATribesman()
+ASamurai::ASamurai()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	TribesmanAsc=CreateDefaultSubobject<URpcGasAbilityComponent>(TEXT("TribesmanAsc"));
-	TribesmanAsc->SetIsReplicated(true);
-	//Minimal,    // 只同步必要的属性变化到客户端，用于减少带宽。GE 会在客户端生成但只有必要属性同步。
-	//Mixed,      // 混合模式，重要属性同步，其他属性客户端可预测。
-    //Full        // 全量同步，GE 的所有属性变化都会复制到客户端。带宽消耗最大，但完全保证服务器和客户端一致。
-	TribesmanAsc->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
-	AttributeSet=CreateDefaultSubobject<URpcGasAttributeSet>(TEXT("RpcGasAttributeSet"));
-	CreatureName="Tribesman";
-	AIControllerClass=ARpcGasAIController::StaticClass();
+	CreatureName="Samurai";
 }
 
 // Called when the game starts or when spawned
-void ATribesman::BeginPlay()
+void ASamurai::BeginPlay()
 {
 	Super::BeginPlay();
-	if (!IsValid(GetAbilitySystemComponent()))return;
-	GetAbilitySystemComponent()->InitAbilityActorInfo(this,this);
-	if (HasAuthority())
-	{
-		GiveStartUpAbilities();
-		ApplyDefaultPassiveEffects();
-	}
-	if (!ArmamentComponent) return;
-	ArmamentComponent->SpawnDefaultWeapon();
-	//广播ASC已经初始化完成
-	OnAscInitialize.Broadcast(GetAbilitySystemComponent(),GetAttributeSet());
 }
+	
 
-UAbilitySystemComponent* ATribesman::GetAbilitySystemComponent() const
+// Called every frame
+void ASamurai::Tick(float DeltaTime)
 {
-	return TribesmanAsc;
+	Super::Tick(DeltaTime);
 }
 
-UAttributeSet* ATribesman::GetAttributeSet() const
+// Called to bind functionality to input
+void ASamurai::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	return AttributeSet;
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
 }
 
-void ATribesman::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
+
+void ASamurai::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
 {
 	if (!CreatureDataTable)
 	{
@@ -96,15 +75,47 @@ void ATribesman::ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle)
 	SpecHandle.Data->SetSetByCallerMagnitude(GasRpcTags::GasRpcSetByCallerTags::SetByCaller_Attribute_CreatureLevel, Row->CreatureLevel);
 }
 
-// Called every frame
-void ATribesman::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-}
 
-// Called to bind functionality to input
-void ATribesman::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+
+
+
+
+
+
+/*void ASamurai::Move(const FInputActionValue& InputActionValue)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-}
+	FVector2D Value = InputActionValue.Get<FVector2D>();
+	// 获取控制器的旋转（这个值由鼠标/右摇杆决定）
+	FRotator ControlRotation = GetControlRotation();
+	//转换为四元数(因为有方法可以直接获得向前向右向量)
+	FQuat Quat=ControlRotation.Quaternion();
+   //输入操作
+	AddMovementInput(Quat.GetForwardVector(), Value.Y);
+	AddMovementInput(Quat.GetRightVector(), Value.X); 
+}*/
+/*void ASamurai::AddAxisActionImc(FName KeyEventName, EAxis::Type Axis, bool Negate)
+{
+	if (PlayerInputDT)
+	{
+		if (PlayerInputDT->GetRowMap().Contains(KeyEventName))
+		{
+			FKeyInfoHeader*KeyInfoHeader=reinterpret_cast<FKeyInfoHeader*>(PlayerInputDT->GetRowMap()[KeyEventName]);
+			FKey Key=GetCustomKey(KeyEventName);
+			if (!Key.IsValid())
+			{
+				Key=KeyInfoHeader->DefaultKey;
+			}
+			FEnhancedActionKeyMapping& KeyMapping=Imc_Player->MapKey(KeyInfoHeader->InputAction,Key);
+			if (Negate)
+			{
+				KeyMapping.Modifiers.Add(NewObject<UInputModifierNegate>(Imc_Player));
+			}
+			if (Axis==EAxis::Y)
+			{
+				KeyMapping.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Imc_Player));
+			}
+		}
+	}
+}*/
+
 

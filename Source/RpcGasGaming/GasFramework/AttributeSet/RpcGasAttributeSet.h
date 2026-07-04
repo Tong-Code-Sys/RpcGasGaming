@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "AbilitySystemComponent.h"
 #include "AttributeSet.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
+#include "RpcGasGaming/ProjectCore/Information/CombatInformation.h"
 #include "RpcGasAttributeSet.generated.h"
 
 #define ATTRIBUTE_ACCESSORS_BASIC(ClassName, PropertyName) \
@@ -15,18 +15,18 @@
    GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
 
 
-
-
 //属性集初始化
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FAttributesInitialized);
+
 //死亡广播
 DECLARE_MULTICAST_DELEGATE_ThreeParams(
 	FOnDeathSignature,
 	float,                 // Damage
 	ECalculateDirection,   // HitDirection
 	AActor*                // InstigatorActor
-);                
-//收击广播
+); 
+
+//受击广播
 DECLARE_MULTICAST_DELEGATE_ThreeParams(
 	FOnDamageTakenSignature,
 	float,                 // Damage

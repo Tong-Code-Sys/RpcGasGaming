@@ -7,6 +7,7 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Object.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Vector.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 
 UBTTask_TurnToLocation::UBTTask_TurnToLocation()
 {
@@ -32,7 +33,7 @@ UBTTask_TurnToLocation::UBTTask_TurnToLocation()
 EBTNodeResult::Type UBTTask_TurnToLocation::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	Cleanup();
-	ACreatureBase* Creature = nullptr;
+	AAICharacterBase* Creature = nullptr;
 	UBlackboardComponent* BlackboardComp = nullptr;
 
 	//获取单位和黑板
@@ -86,7 +87,7 @@ EBTNodeResult::Type UBTTask_TurnToLocation::AbortTask(UBehaviorTreeComponent& Ow
 {
 	// 行为树分支被打断时会进入这里。
 	// 比如巡逻转身过程中发现玩家，非战斗分支被 Abort。
-	ACreatureBase* CreatureToCancel = CachedCreature.Get();
+	AAICharacterBase* CreatureToCancel = CachedCreature.Get();
 
 	// 先清理委托，避免 Cancel Ability 时立刻触发回调，
 	// 导致已经 Abort 的 Task 又调用 FinishLatentTask。
@@ -102,6 +103,7 @@ EBTNodeResult::Type UBTTask_TurnToLocation::AbortTask(UBehaviorTreeComponent& Ow
 
 void UBTTask_TurnToLocation::HandleTurnToLocationFinished(bool bSucceeded)
 {
+	UE_LOG(LogTemp,Error,TEXT("HandleTurnToLocationFinished: bSucceeded = %s"), bSucceeded ? TEXT("true") : TEXT("false"));
 	UBehaviorTreeComponent* OwnerComp = CachedOwnerComp.Get();
 	if (!OwnerComp)
 	{
@@ -118,7 +120,7 @@ void UBTTask_TurnToLocation::HandleTurnToLocationFinished(bool bSucceeded)
 	);
 }
 
-bool UBTTask_TurnToLocation::ResolveTaskContext(UBehaviorTreeComponent& OwnerComp, ACreatureBase*& OutCreature,
+bool UBTTask_TurnToLocation::ResolveTaskContext(UBehaviorTreeComponent& OwnerComp, AAICharacterBase*& OutCreature,
 	UBlackboardComponent*& OutBlackboardComp) const
 {
 	OutCreature = nullptr;
@@ -142,7 +144,7 @@ bool UBTTask_TurnToLocation::ResolveTaskContext(UBehaviorTreeComponent& OwnerCom
 		return false;
 	}
 
-	ACreatureBase* Creature = Cast<ACreatureBase>(AIPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(AIPawn);
 	if (!Creature)
 	{
 		return false;

@@ -3,9 +3,9 @@
 
 #include "DodgeCooldownMMC.h"
 #include "AbilitySystemGlobals.h"
-#include "RpcGasGaming/GasCore/Helpers/RpcGasHelpers.h"
 #include "RpcGasGaming/GasFramework/AbilitySystemComponent/RpcGasAbilityComponent.h"
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/ProjectCore/Helpers/RpcGasHelpers.h"
 #include "RpcGasGaming/RpcGasLibrary/RpcGasFormulaLibrary.h"
 
 UDodgeCooldownMMC::UDodgeCooldownMMC()

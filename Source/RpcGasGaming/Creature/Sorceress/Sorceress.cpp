@@ -13,8 +13,9 @@
 #include "RpcGasGaming/SaveGame/CustomKeySaveGame.h"
 #include "RpcGasGaming/UMG/Mainmenu/KeySettingWidget.h"
 #include "InputMappingContext.h"
-#include "RpcGasGaming/GamePlay/MainPlayerState.h"
-#include "RpcGasGaming/GamePlay/PlayerPC.h"
+#include "RpcGasGaming/GamePlayFramework/Controller/RpcGasPlayerController.h"
+#include "RpcGasGaming/GamePlayFramework/PlayerState/MainPlayerState.h"
+
 // Sets default values
 ASorceress::ASorceress()
 {
@@ -40,26 +41,6 @@ void ASorceress::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-// Called to bind functionality to input
-void ASorceress::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-	if (UEnhancedInputComponent*MyEnhancedInputComponent=Cast<UEnhancedInputComponent>(PlayerInputComponent))
-	{
-		if (UInputAction*InputAction=GetInputAction(TEXT("CommonAttack")))
-		{
-			MyEnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Started,this,&ASorceress::LeftClick);
-		}
-		if (UInputAction*InputAction=GetInputAction(TEXT("MoveForward")))
-		{
-			MyEnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Triggered,this,&ASorceress::Move);
-		}
-		if (UInputAction*InputAction=GetInputAction(TEXT("RightClick")))
-		{
-			MyEnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Triggered,this,&ASorceress::RightClick);
-		}
-	}
-}
 
 UAbilitySystemComponent* ASorceress::GetAbilitySystemComponent() const
 {
@@ -73,7 +54,7 @@ UAbilitySystemComponent* ASorceress::GetAbilitySystemComponent() const
 
 void ASorceress::SetUpPlayerInputData()
 {
-	PlayerPC=Cast<APlayerPC>(GetController());
+	PlayerPC=Cast<ARpcGasPlayerController>(GetController());
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
 		if (!PlayerInputDT)
@@ -129,7 +110,7 @@ void ASorceress::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 	//存储玩家控制器
-	PlayerPC = Cast<APlayerPC>(NewController);
+	PlayerPC = Cast<ARpcGasPlayerController>(NewController);
 	if (!IsValid(GetAbilitySystemComponent())||!HasAuthority())
 	{
 		return;
@@ -192,8 +173,4 @@ void ASorceress::AddAxisActionImc(FName KeyEventName, EAxis::Type Axis, bool Neg
 	}
 }
 
-void ASorceress::LeftClick()
-{
-	
-}
 

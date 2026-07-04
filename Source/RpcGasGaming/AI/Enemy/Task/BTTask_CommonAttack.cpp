@@ -6,16 +6,22 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 
 UBTTask_CommonAttack::UBTTask_CommonAttack()
 {
 	NodeName = TEXT("普通攻击,分为远近两种");
+	
+	// 这个 Task 会缓存 CachedCreature / CachedOwnerComp。
+	// 如果不设置 bCreateNodeInstance，多个 AI 可能共用同一个节点实例，导致状态串掉。
+	bCreateNodeInstance = true;
 }
 
 EBTNodeResult::Type UBTTask_CommonAttack::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
 	Cleanup();
-	ACreatureBase* Creature = nullptr;
+	
+	AAICharacterBase* Creature = nullptr;
 	UBlackboardComponent* BlackboardComp = nullptr;
 	
 	//获取单位和黑板
@@ -49,17 +55,23 @@ EBTNodeResult::Type UBTTask_CommonAttack::AbortTask(UBehaviorTreeComponent& Owne
 {
 	// 行为树分支被打断时会进入这里。
 	// 比如巡逻转身过程中发现玩家，非战斗分支被 Abort。
-	ACreatureBase* CreatureToCancel = CachedCreature.Get();
+	AAICharacterBase* CreatureToCancel = CachedCreature.Get();
 
 	// 先清理委托，避免 Cancel Ability 时立刻触发回调，
 	// 导致已经 Abort 的 Task 又调用 FinishLatentTask。
 	Cleanup();
+
+	if (CreatureToCancel)
+	{
+		CreatureToCancel->CancelAIAttack();
+	}
 
 	return EBTNodeResult::Aborted;
 }
 
 void UBTTask_CommonAttack::HandleAIAttackFinished(bool bSucceeded)
 {
+	UE_LOG(LogTemp,Error,TEXT("HandleAIAttackFinished"))
 	UBehaviorTreeComponent* OwnerComp = CachedOwnerComp.Get();
 	if (!OwnerComp)
 	{
@@ -75,7 +87,7 @@ void UBTTask_CommonAttack::HandleAIAttackFinished(bool bSucceeded)
 	);
 }
 
-bool UBTTask_CommonAttack::ResolveTaskContext(UBehaviorTreeComponent& OwnerComp, ACreatureBase*& OutCreature,
+bool UBTTask_CommonAttack::ResolveTaskContext(UBehaviorTreeComponent& OwnerComp, AAICharacterBase*& OutCreature,
 	UBlackboardComponent*& OutBlackboardComp) const
 {
 	OutCreature = nullptr;
@@ -99,7 +111,7 @@ bool UBTTask_CommonAttack::ResolveTaskContext(UBehaviorTreeComponent& OwnerComp,
 		return false;
 	}
 
-	ACreatureBase* Creature = Cast<ACreatureBase>(AIPawn);
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(AIPawn);
 	if (!Creature)
 	{
 		return false;
@@ -121,7 +133,7 @@ void UBTTask_CommonAttack::Cleanup()
 {
 	if (CachedCreature)
 	{
-		CachedCreature->OnTurnToLocationFinished.RemoveAll(this);
+		CachedCreature->OnAIAttackFinished.RemoveAll(this);
 	}
 	CachedCreature = nullptr;
 	CachedOwnerComp = nullptr;

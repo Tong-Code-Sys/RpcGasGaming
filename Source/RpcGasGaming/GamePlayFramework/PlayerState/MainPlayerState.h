@@ -19,7 +19,9 @@ class RPCGASGAMING_API AMainPlayerState : public APlayerState,public IAbilitySys
 	GENERATED_BODY()
 public:
 	AMainPlayerState();
+	//ASC组件
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	//AttributeSet
 	URpcGasAttributeSet* GetAttributeSet() const {return RpcGasAttributeSet;}
 private:
 	UPROPERTY(VisibleAnywhere)

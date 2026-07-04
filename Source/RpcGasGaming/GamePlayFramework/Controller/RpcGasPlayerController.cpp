@@ -1,15 +1,15 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "PlayerPC.h"
+#include "RpcGasPlayerController.h"
 
-APlayerPC::APlayerPC()
+ARpcGasPlayerController::ARpcGasPlayerController()
 {
 	bShowMouseCursor = true;
 	bEnableClickEvents = true;
 }
 
-bool APlayerPC::HitResultUnderCursor(FHitResult& OutHitResult) const
+bool ARpcGasPlayerController::HitResultUnderCursor(FHitResult& OutHitResult) const
 {
 	OutHitResult=FHitResult();
 	GetHitResultUnderCursor(ECC_GameTraceChannel1,false,OutHitResult);

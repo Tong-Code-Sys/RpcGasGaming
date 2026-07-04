@@ -8,7 +8,7 @@
 #include "Components/InputKeySelector.h"
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
-#include "RpcGasGaming/GamePlay/MainMenuHud.h"
+#include "RpcGasGaming/GamePlayFramework/HUD/MainMenuHud.h"
 
 void UKeyInfoWidget::NativeOnInitialized()
 {

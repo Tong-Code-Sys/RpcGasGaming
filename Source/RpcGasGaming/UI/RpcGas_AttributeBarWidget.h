@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "RpcGasGaming/GasCore/UI/RpcGasWidgetData.h"
+#include "RpcGasGaming/ProjectCore/UI/RpcGasWidgetData.h"
 #include "RpcGas_AttributeBarWidget.generated.h"
 
 

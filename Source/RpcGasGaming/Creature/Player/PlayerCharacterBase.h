@@ -4,28 +4,26 @@
 
 #include "CoreMinimal.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
-#include "Samurai.generated.h"
+#include "PlayerCharacterBase.generated.h"
 
-struct FInputActionValue;
-class AWeaponBase;
+
+class ARpcGasPlayerController;
 class UInputAction;
-class UCustomKeySaveGame;
 class UInputMappingContext;
-class APlayerPC;
-class UCameraComponent;
+class UCustomKeySaveGame;
 class USpringArmComponent;
+class UCameraComponent;
 
 UCLASS()
-class RPCGASGAMING_API ASamurai : public ACreatureBase
+class RPCGASGAMING_API APlayerCharacterBase : public ACreatureBase
 {
 	GENERATED_BODY()
 
 public:
 	// Sets default values for this character's properties
-	ASamurai();
+	APlayerCharacterBase();
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	UPROPERTY(VisibleAnywhere,BlueprintReadWrite)
 	UCameraComponent* CameraComponent;
@@ -41,11 +39,6 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	
 protected:
-	//*===================*//
-	//子类初始化单位属性
-	virtual void ApplyAttributeDefaults(FGameplayEffectSpecHandle& SpecHandle) override;
-	
-	//*===================*//
 	//按键映射表格
 	UPROPERTY()
 	UDataTable* PlayerInputDT;
@@ -61,17 +54,10 @@ protected:
 	UInputAction* GetInputAction(FName KeyEventName);
 	//设置玩家输入映射等数据
 	void SetUpPlayerInputData();
-	
-	//*===================*//
-	//PlayerController
+	//RpcGas玩家控制器
 	UPROPERTY()
-	APlayerPC* PlayerPC;
-	/*//移动
-	void Move(const FInputActionValue& InputActionValue);*/
-	/*//设置输入轴修改
-	void AddAxisActionImc(FName KeyEventName,EAxis::Type Axis,bool Negate);*/
+	ARpcGasPlayerController* PlayerPC;
 	
-
 public:
 	//调用时机：当 PlayerState 通过网络从服务器同步到客户端时调用。是客户端收到玩家状态时的通知。
 	//作用：这是客户端初始化 GAS 的最佳时机。此时客户端拿到了 PlayerState，可以开始同步 ASC 和属性。
@@ -80,12 +66,12 @@ public:
 	//调用时机：当服务器将一个 Pawn 分配给一个 Controller 时调用。简单说，服务器上，玩家控制这个角色时触发。
 	//作用：这是服务端初始化玩家 GAS 的最佳时机。因为此时 PlayerState、Controller 都已就绪，可以用来安全地创建 ASC 和 AttributeSet。
 	virtual void PossessedBy(AController* NewController) override;
-
+	
 protected:
 	//左键键调用事件
-	virtual void LeftClick() override;
+	virtual void LeftClick();
 	//右键调用事件
-	virtual void RightClick() override;
+	virtual void RightClick();
 	//闪避
 	virtual void CreatureDodge() override;
 };

@@ -12,6 +12,7 @@
  * 
  */
 
+class AAICharacterBase;
 class UAbilityTask_PlayMontageAndWait;
 class URpcGasAbilityComponent;
 class UAbilityTask_WaitGameplayEvent;
@@ -97,7 +98,7 @@ protected:
 	TWeakObjectPtr<ACreatureBase> CachedCreature;
 	TWeakObjectPtr<URpcGasAbilityComponent> CachedAbilitySystemComponent;
 	TWeakObjectPtr<URpcGasAttributeSet> CachedAttributes;
-	TArray<FAttributeDelegateBinding>AttributeDelegateHandles;
+	TArray<FAttributeDelegateBinding> AttributeDelegateHandles;
 
 	// ===== Montage Task =====
 	UPROPERTY()

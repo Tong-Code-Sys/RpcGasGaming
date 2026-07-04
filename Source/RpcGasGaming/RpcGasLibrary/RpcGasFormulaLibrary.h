@@ -5,16 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameplayEffectTypes.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
-#include "RpcGasGaming/GasCore/Information/CombatInformation.h"
+#include "RpcGasGaming/ProjectCore/Information/CombatInformation.h"
 #include "RpcGasFormulaLibrary.generated.h"
 
 USTRUCT()
 struct FRpcGasGameplayEffectContext : public FGameplayEffectContext
 {
 	GENERATED_BODY()
-
-public:
-
+	
 	ECalculateDirection HitDirection = ECalculateDirection::Forward;
 
 	virtual UScriptStruct* GetScriptStruct() const override

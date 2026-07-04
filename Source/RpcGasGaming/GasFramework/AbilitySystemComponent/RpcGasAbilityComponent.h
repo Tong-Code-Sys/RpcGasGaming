@@ -24,10 +24,5 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
-private:
-	void HandleAutoActiveAbility(const FGameplayAbilitySpec& AbilitySpec);
-public:
-	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;
-	virtual void OnRep_ActivateAbilities() override;
 	virtual FGameplayEffectContextHandle MakeEffectContext() const override;
 };

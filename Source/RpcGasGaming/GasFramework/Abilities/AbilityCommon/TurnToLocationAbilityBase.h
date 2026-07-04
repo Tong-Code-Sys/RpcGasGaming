@@ -3,8 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "RpcGasGaming/GasCore/Data/EnemyAIConfig.h"
 #include "RpcGasGaming/GasFramework/Abilities/AbilityBase.h"
+#include "RpcGasGaming/ProjectCore/Data/EnemyAIConfig.h"
 #include "TurnToLocationAbilityBase.generated.h"
 
 /**

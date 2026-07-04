@@ -4,12 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "RpcGasGaming/Creature/CreatureBase.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 #include "Tribesman.generated.h"
 
 class URpcGasAbilityComponent;
 
 UCLASS()
-class RPCGASGAMING_API ATribesman : public ACreatureBase
+class RPCGASGAMING_API ATribesman : public AAICharacterBase
 {
 	GENERATED_BODY()
 

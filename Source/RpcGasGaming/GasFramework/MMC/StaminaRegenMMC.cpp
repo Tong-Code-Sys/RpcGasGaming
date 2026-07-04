@@ -3,8 +3,9 @@
 
 #include "StaminaRegenMMC.h"
 
-#include "RpcGasGaming/GasCore/Helpers/RpcGasHelpers.h"
+
 #include "RpcGasGaming/GasFramework/AttributeSet/RpcGasAttributeSet.h"
+#include "RpcGasGaming/ProjectCore/Helpers/RpcGasHelpers.h"
 
 UStaminaRegenMMC::UStaminaRegenMMC()
 {

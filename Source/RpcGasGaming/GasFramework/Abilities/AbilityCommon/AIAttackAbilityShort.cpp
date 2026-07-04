@@ -3,16 +3,16 @@
 
 #include "AIAttackAbilityShort.h"
 
-#include "RpcGasGaming/GasCore/Data/EnemyAIConfig.h"
+#include "RpcGasGaming/Creature/AICharacter/AICharacterBase.h"
 
 void UAIAttackAbilityShort::OnAbilityStarted()
 {
-	Super::OnAbilityStarted();
+	
 }
 
 void UAIAttackAbilityShort::OnAbilityEnded()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (Creature && Creature->HasAuthority())
 	{
 		// 通知正在等待的 BTTask。
@@ -42,7 +42,7 @@ void UAIAttackAbilityShort::OnMontageInterrupted()
 
 void UAIAttackAbilityShort::ActivateAbilityFlow()
 {
-	ACreatureBase* Creature = GetCreature();
+	AAICharacterBase* Creature = Cast<AAICharacterBase>(GetCreature());
 	if (!Creature)
 	{
 		FinishAttackAbility(false, true);
